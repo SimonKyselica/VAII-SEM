@@ -34,7 +34,7 @@ CREATE TABLE `reports` (
   `createdAt` datetime NOT NULL,
   PRIMARY KEY (`id`),
   KEY `buildId` (`buildId`),
-  CONSTRAINT `1` FOREIGN KEY (`buildId`) REFERENCES `builds` (`id`)
+  CONSTRAINT `fk_reports_build` FOREIGN KEY (`buildId`) REFERENCES `builds` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 INSERT INTO `reports` (`id`, `title`, `type`, `severity`, `status`, `description`, `buildId`, `createdAt`) VALUES
