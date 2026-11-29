@@ -18,6 +18,8 @@ $versioned = fn (string $path): string => $link->asset($path) . '?v=' . filemtim
     <link rel="icon" href="<?= $link->asset('images/logo.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= $versioned('css/main.css') ?>">
     <link rel="stylesheet" href="<?= $versioned('css/hlasenia.css') ?>">
+    <script src = "<?= $versioned('js/reports.js') ?>" defer></script>
+        <script src="<?= $versioned('js/script.js') ?>" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>

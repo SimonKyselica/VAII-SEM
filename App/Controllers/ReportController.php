@@ -22,20 +22,12 @@ class ReportController extends BaseController
      *
      * @return Response The response object containing the rendered HTML for the reports page.
      */
-        public function index(Request $request): Response
+    public function index(Request $request): Response
     {
-        // ?build=3 shows only the reports of build 3 (the link from the builds page, or the filter select)
-        $buildId = (int)$request->value('build');
-        if ($buildId > 0) {
-            $reports = Report::getAll('`buildId` = ?', [$buildId], orderBy: '`createdAt` desc');
-        } else {
-            $reports = Report::getAll(orderBy: '`createdAt` desc');
-        }
-
+        // All reports; reports.js filters them in the browser (also ?build=3 from the builds page)
         return $this->html([
-            'reports' => $reports,
+            'reports' => Report::getAll(orderBy: '`createdAt` desc'),
             'builds' => Build::getAll(orderBy: '`releasedAt` desc'),
-            'selectedBuildId' => $buildId,
         ]);
     }
 

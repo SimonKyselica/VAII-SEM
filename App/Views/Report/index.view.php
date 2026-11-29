@@ -2,7 +2,6 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Report[] $reports */
 /** @var \App\Models\Build[] $builds */
-/** @var int $selectedBuildId */
 ?>
 
 <!-- Page header: breadcrumbs, title, actions -->
@@ -40,31 +39,37 @@
         <label class="status-tab">
           <input type="radio" name="status" value="" checked>
           All
+          <span class="status-tab__count" data-count-for=""></span>
         </label>
         <label class="status-tab">
           <input type="radio" name="status" value="new">
           <span class="icon icon--new" aria-hidden="true"></span>
           New
+          <span class="status-tab__count" data-count-for="new"></span>
         </label>
         <label class="status-tab">
           <input type="radio" name="status" value="confirmed">
           <span class="icon icon--confirmed" aria-hidden="true"></span>
           Confirmed
+          <span class="status-tab__count" data-count-for="confirmed"></span>
         </label>
         <label class="status-tab">
           <input type="radio" name="status" value="in_progress">
           <span class="icon icon--progress" aria-hidden="true"></span>
           In progress
+          <span class="status-tab__count" data-count-for="in_progress"></span>
         </label>
         <label class="status-tab">
           <input type="radio" name="status" value="fixed">
           <span class="icon icon--fixed" aria-hidden="true"></span>
           Fixed
+          <span class="status-tab__count" data-count-for="fixed"></span>
         </label>
         <label class="status-tab">
           <input type="radio" name="status" value="rejected">
           <span class="icon icon--rejected" aria-hidden="true"></span>
           Rejected
+          <span class="status-tab__count" data-count-for="rejected"></span>
         </label>
       </fieldset>
 
@@ -83,7 +88,7 @@
               <select id="filter-build" name="build">
                 <option value="">All builds</option>
                 <?php foreach ($builds as $build) : ?>
-                  <option value="<?= e($build->getId()) ?>" <?= $selectedBuildId === $build->getId() ? 'selected' : '' ?>><?= e($build->getVersion()) ?></option>
+                  <option value="<?= e($build->getId()) ?>"><?= e($build->getVersion()) ?></option>
                 <?php endforeach ?>
               </select>
             </div>
@@ -115,19 +120,10 @@
         </div>
 
         <div class="filter-tags">
-          <span class="filter-tags__label" id="filter-tags-label">Tags</span>
-          <div class="chips" role="group" aria-labelledby="filter-tags-label">
-            <label class="chip"><input type="checkbox" name="tag" value="graphics">Graphics</label>
-            <label class="chip"><input type="checkbox" name="tag" value="sound">Sound</label>
-            <label class="chip"><input type="checkbox" name="tag" value="controls">Controls</label>
-            <label class="chip"><input type="checkbox" name="tag" value="ui">UI</label>
-            <label class="chip"><input type="checkbox" name="tag" value="performance">Performance</label>
-            <label class="chip"><input type="checkbox" name="tag" value="saving">Saving</label>
-          </div>
           <button class="filter-reset" type="reset">Clear filters</button>
         </div>
 
-        <!-- filters will later be applied via AJAX; the button allows submitting with the Enter key -->
+        <!-- reports.js filters the table while you type; the button lets Enter submit when JavaScript is off -->
         <button class="visually-hidden" type="submit">Filter</button>
       </div>
     </form>
@@ -137,7 +133,9 @@
       <h2 class="visually-hidden" id="reports-title">Report list</h2>
 
       <div class="results-bar">
-        <p class="results-bar__count">Showing <strong><?= count($reports) ?></strong> <?= count($reports) === 1 ? 'report' : 'reports' ?></p>
+        <p class="results-bar__count" id="results-count" aria-live="polite">
+          Showing <strong><?= count($reports) ?></strong> <span data-noun><?= count($reports) === 1 ? 'report' : 'reports' ?></span>
+        </p>
         <div class="sort">
           <label class="sort__label" for="sort">Sort by</label>
           <div class="select">
@@ -145,14 +143,14 @@
               <option value="newest">Newest</option>
               <option value="oldest">Oldest</option>
               <option value="severity">Highest severity</option>
-              <option value="confirmations">Most confirmations</option>
+              <option value="title">Title A-Z</option>
             </select>
           </div>
         </div>
       </div>
 
       <div class="table-card">
-        <table class="reports">
+        <table class="reports" id="report-table">
           <caption class="visually-hidden">Reports of the Lantern Woods project</caption>
           <thead>
             <tr>
@@ -169,7 +167,11 @@
           </thead>
           <tbody>
             <?php foreach ($reports as $report) : ?>
-              <tr>
+              <tr data-status="<?= e($report->getStatus()) ?>"
+                  data-type="<?= e($report->getType()) ?>"
+                  data-severity="<?= e($report->getSeverity()) ?>"
+                  data-build="<?= e($report->getBuildId()) ?>"
+                  data-created="<?= e($report->getCreatedAt()) ?>">
                 <td class="reports__id">#<?= e($report->getId()) ?></td>
                 <td class="reports__title">
                   <a class="report-link" href="<?= $link->url('report.edit', ['id' => $report->getId()]) ?>"><?= e($report->getTitle()) ?></a>
