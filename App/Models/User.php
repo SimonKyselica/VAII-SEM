@@ -15,7 +15,6 @@ use Framework\Core\Model;
  *
  * @package App\Models
  */
-
 class User extends Model implements IIdentity
 {
     public const ROLES = [
@@ -184,4 +183,3 @@ class User extends Model implements IIdentity
         return $this->isDeveloper();
     }
 }
-?>

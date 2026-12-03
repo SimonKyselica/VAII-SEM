@@ -36,9 +36,9 @@ class ReportController extends BaseController
      *
      * false for a guest = redirect to the login page, false for a logged-in user = 403 Forbidden.
      */
-    public function authorize(Request $request, string $action): bool 
+    public function authorize(Request $request, string $action): bool
     {
-        if(!$this->user->isLoggedIn()) {
+        if (!$this->user->isLoggedIn()) {
             return false;
         }
 
@@ -93,18 +93,18 @@ class ReportController extends BaseController
         $report = $id > 0 ? $this->getReportOr404($id) : new Report();
 
         // Copies only the properties listed in Report::$fillable
-       // Only the developer may change the status. For others the field is ignored, even if someone adds it to the form.
+        // Only the developer may change the status. For others the field is ignored, even if someone adds it to the form.
         $fields = ['title', 'type', 'severity', 'description', 'buildId'];
         if ($this->user->canChangeReportStatus()) {
             $fields[] = 'status';
         }
-        $report->setFromRequest($request, $fields); 
-        $report->setTitle(trim((string)$report->getTitle())); 
+        $report->setFromRequest($request, $fields);
+        $report->setTitle(trim((string)$report->getTitle()));
         $report->setDescription(trim((string)$report->getDescription()));
 
         if ($report->getId() === null) {
             $report->setCreatedAt(date('Y-m-d H:i:s'));
-            $report->setuserId($this->user->getId());
+            $report->setUserId($this->user->getId());
         }
 
         $errors = $this->validate($report);

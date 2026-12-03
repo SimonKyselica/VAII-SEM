@@ -29,7 +29,7 @@ class BuildController extends BaseController
     /**
      * The list of builds is public (testers decide what to download). Everything else is for the developer.
      */
-    public function authorize(Request $resquest, string $action): bool
+    public function authorize(Request $request, string $action): bool
     {
         return match ($action) {
             'index' => true,
@@ -38,7 +38,7 @@ class BuildController extends BaseController
         };
     }
 
-        /**
+    /**
      * Displays an empty form for a new build.
      */
     public function add(Request $request): Response
@@ -85,7 +85,7 @@ class BuildController extends BaseController
         return $this->redirect($this->url('build.index'));
     }
 
-        /**
+    /**
      * Deletes a build that has no reports and redirects to the list.
      *
      * @throws HttpException 405 if not POST, 404 if the build does not exist, 409 if it still has reports.

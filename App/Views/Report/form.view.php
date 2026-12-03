@@ -49,7 +49,7 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
 
       <!-- Empty for a new report, the report's id when editing -->
       <input type="hidden" name="id" value="<?= e($report->getId()) ?>">
-      <?php if($user->canChangeReportStatus()) : ?>
+
       <div class="field">
         <label class="field__label" for="title">Title</label>
         <input class="input" type="text" id="title" name="title" value="<?= e($report->getTitle()) ?>"
@@ -68,7 +68,6 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
             </select>
           </div>
         </div>
-        <?php endif ?>
 
         <div class="field">
           <label class="field__label" for="severity">Severity</label>
@@ -82,6 +81,8 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
           </div>
         </div>
 
+        <!-- Only the developer changes the status; the controller ignores the field for others anyway -->
+        <?php if ($user->canChangeReportStatus()) : ?>
         <div class="field">
           <label class="field__label" for="status">Status</label>
           <div class="select">
@@ -92,8 +93,9 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
             </select>
           </div>
         </div>
+        <?php endif ?>
 
-       <div class="field">
+        <div class="field">
           <label class="field__label" for="buildId">Build</label>
           <div class="select">
             <select id="buildId" name="buildId" required>
@@ -105,8 +107,9 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
               <?php endforeach ?>
             </select>
           </div>
-        </div> 
         </div>
+      </div>
+
       <div class="field">
         <label class="field__label" for="description">Description</label>
         <textarea class="input" id="description" name="description" rows="8"

@@ -72,7 +72,7 @@ class Report extends Model
         $this->buildId = $buildId;
     }
 
-    public function getuserId(): ?int 
+    public function getUserId(): ?int
     {
         return $this->userId;
     }

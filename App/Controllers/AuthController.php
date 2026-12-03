@@ -95,7 +95,7 @@ class AuthController extends BaseController
         return $this->redirect($this->url('home.index'));
     }
 
-        /**
+    /**
      * @return string[] Error messages for the user, empty if everything is valid.
      */
     private function validateRegistration(User $account, string $password, string $passwordAgain): array
