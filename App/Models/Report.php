@@ -48,6 +48,7 @@ class Report extends Model
 
     protected ?int $id = null;
     protected ?int $buildId = null;
+    protected ?int $userId = null;
     protected ?string $title = null;
     protected ?string $type = null;
     protected ?string $severity = null;
@@ -69,6 +70,21 @@ class Report extends Model
     public function setBuildId(int $buildId): void
     {
         $this->buildId = $buildId;
+    }
+
+    public function getuserId(): ?int 
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(int $userId): void
+    {
+        $this->userId = $userId;
+    }
+
+    public function getAuthor(): ?User
+    {
+        return $this->getOneRelated(User::class);
     }
 
     public function getTitle(): ?string

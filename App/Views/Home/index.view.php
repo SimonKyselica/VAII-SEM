@@ -1,4 +1,7 @@
-<?php /** @var \Framework\Support\LinkGenerator $link */ ?>
+<?php
+/** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
+?>
 
 <!-- Page header: breadcrumbs, title, actions -->
 <header class="page-header">
@@ -14,10 +17,12 @@
       <h1 class="page-header__title">Overview</h1>
       <p class="page-header__lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
     </div>
+    <?php if($user->isLoggedIn() && $user->canManageBuilds()) : ?>
     <div class="page-header__actions">
       <a class="btn" href="#">Edit project</a>
-      <a class="btn btn--primary" href="#">Add build</a>
+      <a class="btn btn--primary" href="<?= $link->url('build.add') ?>">Add build</a>
     </div>
+    <?php endif ?>
   </div>
 </header>
 

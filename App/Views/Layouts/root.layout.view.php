@@ -47,22 +47,37 @@ $versioned = fn (string $path): string => $link->asset($path) . '?v=' . filemtim
             </ul>
         </nav>
 
-        <details class="account">
-            <summary class="account__summary">
-                <span class="avatar" aria-hidden="true">ŠK</span>
-                <span class="account__text">
-                    <span class="account__name">Šimon K.</span>
-                    <span class="account__role">Developer</span>
-                </span>
-                <span class="visually-hidden">Account menu</span>
-                <span class="icon icon--chevron account__chevron" aria-hidden="true"></span>
-            </summary>
-            <ul class="account__menu">
-                <li><a href="#">My profile</a></li>
-                <li><a href="#">Account settings</a></li>
-                <li class="account__menu-sep"><a href="#">Log out</a></li>
-            </ul>
-        </details>
+        <?php if ($user->isLoggedIn()) : ?>
+            <details class="account">
+                <summary class="account__summary">
+                    <span class="avatar" aria-hidden="true"><?= e($user->getInitials()) ?></span>
+                    <span class="account__text">
+                        <span class="account__name"><?= e($user->getName()) ?></span>
+                        <span class="account__role"><?= e($user->getRoleLabel()) ?></span>
+                    </span>
+                    <span class="visually-hidden">Account menu</span>
+                    <span class="icon icon--chevron account__chevron" aria-hidden="true"></span>
+                </summary>
+                <ul class="account__menu">
+                    <li><a href="#">My profile</a></li>
+                    <li><a href="#">Account settings</a></li>
+                    <?php if ($user->isAdmin()) : ?>
+                        <li><a href="<?= $link->url('admin.index') ?>">Users</a></li>
+                    <?php endif ?>
+                    <li class="account__menu-sep">
+                        <!-- Logging out changes the state, so it is a POST form like Delete, not a link -->
+                        <form method="post" action="<?= $link->url('auth.logout') ?>">
+                            <button class="account__menu-button" type="submit">Log out</button>
+                        </form>
+                    </li>
+                </ul>
+            </details>
+        <?php else : ?>
+            <div class="account-actions">
+                <a class="btn btn--small" href="<?= $link->url('auth.login') ?>">Log in</a>
+                <a class="btn btn--small btn--primary" href="<?= $link->url('auth.register') ?>">Sign up</a>
+            </div>
+        <?php endif ?>
     </div>
 </header>
 

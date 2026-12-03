@@ -19,6 +19,19 @@ Aplikácia rozlišuje tri roly prihlásených používateľov a neprihláseného
 - **Vývojár** – má všetky oprávnenia testera a navyše vytvára a spravuje vlastné projekty, ich screenshoty, buildy, tagy a dotazníky. Vo vlastných projektoch vidí všetky hlásenia a odpovede na dotazníky, mení stav a prioritu hlásení a pozýva testerov. V cudzích projektoch má len oprávnenia testera. Zodpovedá za obsah svojich projektov a za spracovanie spätnej väzby.
 - **Administrátor** – spravuje používateľov (zmena roly, zablokovanie účtu) a číselník žánrov. Moderuje obsah: môže skryť alebo odstrániť nevhodný projekt, hlásenie či komentár. Do triedenia hlásení vo vývojárových projektoch nezasahuje.
 
+## Testovacie účty
+
+Heslá sú len testovacie. V databáze sú uložené ako bcrypt hash (`password_hash`), dump je v `docker/sql/01-PlayTestHub.sql`.
+
+| Rola | Prihlasovacie meno | Heslo | Čo môže |
+| --- | --- | --- | --- |
+| Tester | `tester` | `tester123` | vidí hlásenia, vytvára ich, upravuje a maže len vlastné hlásenia v stave New |
+| Tester | `tester2` | `tester123` | druhý tester na overenie, že cudzie hlásenie upraviť ani zmazať nemožno |
+| Vývojár | `developer` | `developer123` | spravuje buildy, upravuje a maže všetky hlásenia, mení ich stav |
+| Administrátor | `admin` | `admin123` | zoznam používateľov (`?c=admin`), maže ľubovoľné hlásenie (moderovanie) |
+
+Neprihlásený návštevník vidí prehľad projektu a zoznam buildov a môže sa zaregistrovať ako tester alebo vývojár (`?c=auth&a=register`). Oprávnenia kontroluje server v metóde `authorize()` každého controllera, pravidlá sú v `App/Models/User.php`.
+
 ## Prípady použitia podľa rolí
 
 ### Návštevník

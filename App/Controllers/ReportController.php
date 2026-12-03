@@ -32,6 +32,25 @@ class ReportController extends BaseController
     }
 
     /**
+     * Who may run which action. Called by the framework before every action of this controller.
+     *
+     * false for a guest = redirect to the login page, false for a logged-in user = 403 Forbidden.
+     */
+    public function authorize(Request $request, string $action): bool 
+    {
+        if(!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        return match ($action) {
+            'index' => true,
+            'add' => $this->user->canCreateReport(),
+            'edit', 'save', 'delete' => $this->canChangeReport($request, $action),
+            default => false, // any other public method (e.g. ?a=setApp) is not an action
+        };
+    }
+
+    /**
      * Displays an empty form for a new report.
      *
      * The form view is shared with the edit action, so it always gets a report and a (here empty) list of errors.
@@ -74,12 +93,18 @@ class ReportController extends BaseController
         $report = $id > 0 ? $this->getReportOr404($id) : new Report();
 
         // Copies only the properties listed in Report::$fillable
-        $report->setFromRequest($request);
+       // Only the developer may change the status. For others the field is ignored, even if someone adds it to the form.
+        $fields = ['title', 'type', 'severity', 'description', 'buildId'];
+        if ($this->user->canChangeReportStatus()) {
+            $fields[] = 'status';
+        }
+        $report->setFromRequest($request, $fields); 
         $report->setTitle(trim((string)$report->getTitle())); 
         $report->setDescription(trim((string)$report->getDescription()));
 
         if ($report->getId() === null) {
             $report->setCreatedAt(date('Y-m-d H:i:s'));
+            $report->setuserId($this->user->getId());
         }
 
         $errors = $this->validate($report);
@@ -156,5 +181,25 @@ class ReportController extends BaseController
     {
         $builds = Build::getAll(orderBy: '`releasedAt` desc');
         return $this->html(['report' => $report, 'builds' => $builds, 'errors' => $errors], 'form');
+    }
+
+    /**
+     * May the user edit, save or delete the report in the request? Private, so it cannot be called as an action.
+     */
+    private function canChangeReport(Request $request, string $action): bool
+    {
+        $id = (int)$request->value('id');
+        if ($action === 'save' && $id === 0) {
+            return $this->user->canCreateReport(); // saving a new report
+        }
+
+        $report = Report::getOne($id);
+        if ($report === null) {
+            return true; // let the action answer 404 Not Found
+        }
+
+        return $action === 'delete'
+            ? $this->user->canDeleteReport($report)
+            : $this->user->canEditReport($report);
     }
 }

@@ -348,6 +348,31 @@ abbr[title] {
   border-top: 1px solid var(--c-border);
 }
 
+/* Log out is a form button, but looks like the links above it */
+.account__menu-button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account__menu-button:hover {
+  background: var(--c-surface-alt);
+}
+
+/* Log in / Sign up instead of the account menu */
+.account-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
 /* ---------- Hlavička stránky ---------- */
 .page {
   flex: 1;
@@ -756,7 +781,8 @@ abbr[title] {
     margin-right: auto;
   }
 
-  .account {
+  .account,
+  .account-actions {
     order: 2;
   }
 
@@ -856,6 +882,11 @@ abbr[title] {
   }
 
   .account__text {
+    display: none;
+  }
+
+    /* Not enough room for both; the login page links to Sign up */
+  .account-actions .btn--primary {
     display: none;
   }
 

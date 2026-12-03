@@ -1,6 +1,10 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Build[] $builds */
+
+// The page is public: for a guest, $user->canManageBuilds() would throw, so isLoggedIn() goes first
+$canManage = $user->isLoggedIn() && $user->canManageBuilds();
 ?>
 
 <header class="page-header">
@@ -16,9 +20,11 @@
       <h1 class="page-header__title">Builds</h1>
       <p class="page-header__lead">Test versions of the game. Every report belongs to one build.</p>
     </div>
+    <?php if($canManage) : ?>
     <div class="page-header__actions">
       <a class="btn btn--primary" href="<?= $link->url('build.add') ?>">New build</a>
     </div>
+    <?php endif ?>
   </div>
 </header>
 
@@ -35,7 +41,9 @@
             <th scope="col">Released</th>
             <th scope="col">Changelog</th>
             <th scope="col">Reports</th>
+            <?php if($canManage) : ?>
             <th scope="col">Actions</th>
+            <?php endif ?>
           </tr>
         </thead>
         <tbody>
@@ -59,6 +67,7 @@
                   <?= count($reports) ?> <?= count($reports) === 1 ? 'report' : 'reports' ?>
                 </a>
               </td>
+              <?php if($canManage) : ?>
               <td>
                 <div class="row-actions">
                 <a class="btn btn--small" href="<?= $link->url('build.edit', ['id' => $build->getId()]) ?>">Edit</a>
@@ -71,11 +80,12 @@
                 <?php endif ?>
                 </div>
               </td>
+              <?php endif ?>
             </tr>
           <?php endforeach ?>
           <?php if (count($builds) === 0) : ?>
             <tr>
-              <td colspan="5">No builds yet.</td>
+              <td colspan="<?= $canManage ? 5 : 4 ?>">No builds yet.</td>
             </tr>
           <?php endif ?>
         </tbody>

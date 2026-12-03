@@ -5,6 +5,7 @@ use App\Models\Report;
 /** @var \App\Models\Report $report */
 /** @var string[] $errors */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 
 // The same form is used for a new report (add) and for an existing one (edit)
 $isNew = $report->getId() === null;
@@ -48,7 +49,7 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
 
       <!-- Empty for a new report, the report's id when editing -->
       <input type="hidden" name="id" value="<?= e($report->getId()) ?>">
-
+      <?php if($user->canChangeReportStatus()) : ?>
       <div class="field">
         <label class="field__label" for="title">Title</label>
         <input class="input" type="text" id="title" name="title" value="<?= e($report->getTitle()) ?>"
@@ -67,6 +68,7 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
             </select>
           </div>
         </div>
+        <?php endif ?>
 
         <div class="field">
           <label class="field__label" for="severity">Severity</label>

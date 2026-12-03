@@ -1,5 +1,6 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Report[] $reports */
 /** @var \App\Models\Build[] $builds */
 ?>
@@ -20,7 +21,9 @@
     </div>
     <div class="page-header__actions">
       <a class="btn" href="#">Manage tags</a>
+      <?php if($user->canCreateReport()) : ?>
       <a class="btn btn--primary" href="<?= $link->url('report.add') ?>">New report</a>
+      <?php endif ?>
     </div>
   </div>
 </header>
@@ -174,9 +177,15 @@
                   data-created="<?= e($report->getCreatedAt()) ?>">
                 <td class="reports__id">#<?= e($report->getId()) ?></td>
                 <td class="reports__title">
-                  <a class="report-link" href="<?= $link->url('report.edit', ['id' => $report->getId()]) ?>"><?= e($report->getTitle()) ?></a>
+                  <?php if ($user->canEditReport($report)) : ?>
+                    <a class="report-link" href="<?= $link->url('report.edit', ['id' => $report->getId()]) ?>"><?= e($report->getTitle()) ?></a>
+                  <?php else : ?>
+                    <!-- reports.js reads the title from .report-link, so the class stays on the plain text -->
+                    <span class="report-link"><?= e($report->getTitle()) ?></span>
+                  <?php endif ?>
                   <div class="report-meta">
-                    <!-- Tags and author come later with their own entities (Tag, User) -->
+                    <!-- Tags come later with their own entity (Tag) -->
+                    <span>by <?= e($report->getAuthor()?->getName()) ?></span>
                     <span><time datetime="<?= e(date('Y-m-d\TH:i', strtotime($report->getCreatedAt()))) ?>"><?= e(date('M j, Y', strtotime($report->getCreatedAt()))) ?></time></span>
                     <span class="meta-count"><span class="icon icon--comment" aria-hidden="true"></span><span class="visually-hidden">Comments:</span>0</span>
                     <span class="meta-count"><span class="icon icon--clip" aria-hidden="true"></span><span class="visually-hidden">Attachments:</span>0</span>
@@ -195,12 +204,16 @@
                 <td class="reports__priority" data-label="Priority">—</td>
                 <td class="reports__actions" data-label="Actions">
                   <div class="row-actions">
+                    <?php if($user->canEditReport($report)) : ?>
                     <a class="btn btn--small" href="<?= $link->url('report.edit', ['id' => $report->getId()]) ?>">Edit</a>
+                    <?php endif ?>
+                    <?php if($user->canDeleteReport($report)) : ?>
                     <!-- Deleting changes data, so it is a small POST form, not a link -->
                     <form method="post" action="<?= $link->url('report.delete') ?>" data-confirm="Delete report #<?= e($report->getId()) ?>?">
                       <input type="hidden" name="id" value="<?= e($report->getId()) ?>">
                       <button class="btn btn--small btn--danger" type="submit">Delete</button>
                     </form>
+                    <?php endif ?>
                   </div>
                 </td>
               </tr>

@@ -1,16 +1,38 @@
 <?php
 
 /** @var \Framework\Support\LinkGenerator $link */
-/** @var \Framework\Auth\AppUser $user */
+/** @var \App\Models\User[] $users */
 ?>
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col">
-            <div>
-                Welcome, <strong><?= e($user->getName()) ?></strong>!<br><br>
-                This part of the application is accessible only after logging in.
-            </div>
-        </div>
+<header class="page-header">
+  <div class="page-header__row">
+    <div>
+      <h1 class="page-header__title">Users</h1>
+      <p class="page-header__lead">All accounts. Only the administrator can see this page.</p>
     </div>
+  </div>
+</header>
+
+<div class="table-card">
+  <table class="reports">
+    <caption class="visually-hidden">User accounts</caption>
+    <thead>
+      <tr>
+        <th scope="col">Username</th>
+        <th scope="col">E-mail</th>
+        <th scope="col">Role</th>
+        <th scope="col">Registered</th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php foreach ($users as $account) : ?>
+        <tr>
+          <td><?= e($account->getUsername()) ?></td>
+          <td><?= e($account->getEmail()) ?></td>
+          <td><?= e($account->getRoleLabel()) ?></td>
+          <td><?= e(date('M j, Y', strtotime($account->getCreatedAt()))) ?></td>
+        </tr>
+      <?php endforeach ?>
+    </tbody>
+  </table>
 </div>

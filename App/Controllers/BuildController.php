@@ -26,6 +26,18 @@ class BuildController extends BaseController
         return $this->html(['builds' => $builds]);
     }
 
+    /**
+     * The list of builds is public (testers decide what to download). Everything else is for the developer.
+     */
+    public function authorize(Request $resquest, string $action): bool
+    {
+        return match ($action) {
+            'index' => true,
+            'add', 'edit', 'save', 'delete' => $this->user->isLoggedIn() && $this->user->canManageBuilds(),
+            default => false,
+        };
+    }
+
         /**
      * Displays an empty form for a new build.
      */
