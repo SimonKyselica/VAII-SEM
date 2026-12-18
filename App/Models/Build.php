@@ -10,6 +10,7 @@ class Build extends Model
     protected static ?array $fillable = ['version', 'platform', 'changelog', 'downloadUrl', 'releasedAt'];
 
     protected ?int $id = null;
+    protected ?int projectId = null;
     protected ?string $version = null;
     protected ?string $platform = null;
     protected ?string $changelog = null;
@@ -20,6 +21,26 @@ class Build extends Model
     {
         return $this->id;
     }
+
+    public function getProjectId(): ?int
+    {
+        return $this->projectId;
+    }
+
+    public function setProjectId(int $projectId): void
+    {
+        $this->projectId = $projectId;
+    }
+
+    /**
+     * The game this build belongs to.
+     */
+    public function getProject(): ?Project
+    {
+        return $this->getOneRelated(Project::class);
+    }
+
+    public function getVersion(): ?string
 
     public function getVersion(): ?string
     {

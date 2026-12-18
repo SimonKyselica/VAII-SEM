@@ -142,6 +142,14 @@ class Report extends Model
     }
 
     /**
+     * The game the report is about. Not stored in the report, because the build already knows it.
+     */
+    public function getProject(): ?Project
+    {
+        return $this->getBuild()?->getProject();
+    }
+
+    /**
      * @return string|null Date and time in the database format, e.g. "2026-11-07 13:15:45".
      */
     public function getCreatedAt(): ?string
