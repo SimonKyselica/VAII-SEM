@@ -50,6 +50,7 @@ class ReportController extends BaseController
             'index' => $this->user->canViewReports($project),
             'add' => $this->user->canCreateReport($project),
             'edit', 'save', 'delete' => $this->canChangeReport($request, $action, $project),
+            'status' => $this->user->canManageProject($project),
             default => false, // any other public method (e.g. ?a=setApp) is not an action
         };
     }
@@ -119,6 +120,28 @@ class ReportController extends BaseController
 
         $report->save();
         return $this->redirect($this->url('report.index', ['project' => $project->getId()]));
+    }
+
+    /**
+     * Changes only the status. Called by reports.js from the select in the table, answers with JSON.
+     *
+     * @throws HttpException 400 if the status does not exist.
+     */
+    public function status(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $report = $this->getReportOr404($request);
+        $status = (string)$request->post('status');
+        if (!array_key_exists($status, Report::STATUSES)) {
+            throw new HttpException(400, 'Unknown status.');
+        }
+
+        $report->setStatus($status);
+        $report->save();
+        return $this->json(['id' => $report->getId(), 'status' => $status, 'label' => $report->getStatusLabel()]);
     }
 
     /**

@@ -1,5 +1,7 @@
 <?php
 
+// AI: generated with Claude (Anthropic).
+
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Project $project */

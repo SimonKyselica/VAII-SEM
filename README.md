@@ -25,12 +25,13 @@ Heslá sú len testovacie. V databáze sú uložené ako bcrypt hash (`password_
 
 | Rola | Prihlasovacie meno | Heslo | Čo môže |
 | --- | --- | --- | --- |
-| Tester | `tester` | `tester123` | vidí hlásenia, vytvára ich, upravuje a maže len vlastné hlásenia v stave New |
-| Tester | `tester2` | `tester123` | druhý tester na overenie, že cudzie hlásenie upraviť ani zmazať nemožno |
-| Vývojár | `developer` | `developer123` | spravuje buildy, upravuje a maže všetky hlásenia, mení ich stav |
-| Administrátor | `admin` | `admin123` | zoznam používateľov (`?c=admin`), maže ľubovoľné hlásenie (moderovanie) |
+| Tester | `tester` | `tester123` | testuje Lantern Woods, Deep Signal a Rust and Rails: vidí ich hlásenia, vytvára ich, upravuje a maže len vlastné v stave New |
+| Tester | `tester2` | `tester123` | testuje Deep Signal a Paper Comets; druhý tester na overenie, že cudzie hlásenie upraviť ani zmazať nemožno |
+| Vývojár | `developer` | `developer123` | vlastní hry Lantern Woods a Deep Signal: spravuje ich buildy, upravuje a maže ich hlásenia, mení ich stav; v cudzích hrách je testerom |
+| Vývojár | `developer2` | `developer123` | vlastní hry Paper Comets a Rust and Rails; druhý vývojár na overenie, že cudziu hru upraviť ani zmazať nemožno |
+| Administrátor | `admin` | `admin123` | zoznam používateľov (`?c=admin`), maže ľubovoľnú hru alebo hlásenie (moderovanie) |
 
-Neprihlásený návštevník vidí prehľad projektu a zoznam buildov a môže sa zaregistrovať ako tester alebo vývojár (`?c=auth&a=register`). Oprávnenia kontroluje server v metóde `authorize()` každého controllera, pravidlá sú v `App/Models/User.php`.
+Neprihlásený návštevník vidí katalóg hier, ich detail a buildy a môže sa zaregistrovať ako tester alebo vývojár (`?c=auth&a=register`). Oprávnenia kontroluje server v metóde `authorize()` každého controllera, pravidlá sú v `App/Models/User.php`.
 
 ## Prípady použitia podľa rolí
 
@@ -185,7 +186,7 @@ Aplikácia bude mať 14 stránok, z toho 13 s dynamickým obsahom.
 
 ## Spustenie
 
-Aplikácia je postavená na MVC frameworku [Vaííčko](https://github.com/thevajko/vaiicko). Databázu zatiaľ nepoužíva.
+Aplikácia je postavená na MVC frameworku [Vaííčko](https://github.com/thevajko/vaiicko). Dáta ukladá do databázy MariaDB, ktorú Docker pri prvom spustení naplní z `docker/sql/01-PlayTestHub.sql`.
 
 ### Docker (odporúčané)
 
@@ -202,23 +203,32 @@ Aplikácia je dostupná na adrese [http://localhost/](http://localhost/). Webov�
 
 Zastavenie: `docker compose stop`, opätovné spustenie: `docker compose start`.
 
-### Bez Dockeru
-
-Stačí PHP 8.0 alebo novšie (odporúčané 8.3+). V koreňovom priečinku repozitára spustite vstavaný webový server PHP s koreňom v priečinku `public/`:
-
-```sh
-php -S localhost:8000 -t public
-```
-
-Aplikácia je potom dostupná na adrese [http://localhost:8000/](http://localhost:8000/). Pri inom webovom serveri (napr. XAMPP) nastavte document root na priečinok `public/`.
-
 ### Stránky
 
-| Stránka | Adresa | Kontrolér a akcia | Pohľad |
-| --- | --- | --- | --- |
-| Úvodná stránka (prehľad projektu) | `/` | `HomeController::index` | `App/Views/Home/index.view.php` |
-| Hlásenia projektu | `/?c=report` | `ReportController::index` | `App/Views/Report/index.view.php` |
+| Stránka | Adresa | Kontrolér a akcia |
+| --- | --- | --- |
+| Katalóg hier (úvodná stránka) | `/` | `HomeController::index`, AJAX `search` |
+| Detail hry | `/?c=project&a=show&id=1` | `ProjectController::show`, AJAX `join`, `leave` |
+| Formulár hry s obálkou | `/?c=project&a=add` | `ProjectController::add`, `edit`, `save` |
+| Moje hry | `/?c=project` | `ProjectController::index` |
+| Buildy hry | `/?c=build&project=1` | `BuildController::index` |
+| Formulár buildu | `/?c=build&a=add&project=1` | `BuildController::add`, `edit`, `save` |
+| Hlásenia hry | `/?c=report&project=1` | `ReportController::index`, AJAX `status` |
+| Formulár hlásenia | `/?c=report&a=add&project=1` | `ReportController::add`, `edit`, `save` |
+| Používatelia | `/?c=admin` | `AdminController::index` |
+| Prihlásenie, registrácia | `/?c=auth&a=login`, `/?c=auth&a=register` | `AuthController::login`, `register` |
 
-Obe stránky používajú spoločné rozloženie `App/Views/Layouts/root.layout.view.php` (hlavička, hlavné menu, päta) a spoločné menu projektu `App/Views/_Shared/projectMenu.php`. Medzi stránkami sa prechádza cez menu projektu (Prehľad, Hlásenia), logo a položka „Moje projekty“ vedú na úvodnú stránku.
+Stránky používajú spoločné rozloženie `App/Views/Layouts/root.layout.view.php`. Stránky jednej hry majú navyše menu `App/Views/_Shared/projectMenu.php`.
 
 Pôvodná statická verzia z úlohy 4 je v priečinku `html/` a otvára sa priamo v prehliadači (`html/index.html`, `html/hlasenia.html`).
+
+### Použitie AI
+
+Časti projektu vznikli s pomocou generatívnej AI (Claude, Anthropic). Nové súbory majú v hlavičke poznámku `AI: generated with Claude`.
+
+| Časť | Súbory |
+| --- | --- |
+| Katalóg hier, detail, upload obálok | `HomeController`, `ProjectController`, `Project`, `ProjectTester`, `ImageUpload`, `Views/Home`, `Views/Project`, `projectCards.php`, `projects.css`, `projects.js`, `no-cover.svg` |
+| Väzba buildov a hlásení na hru, zmena stavu cez AJAX | `BuildController`, `ReportController` a ich view, `projectMenu.php`, `StatusEditor` v `reports.js`, `postJson()` v `script.js` |
+| Pravidlá oprávnení pre hry | metódy `can…()` v `User` |
+| Ukážkové hry, ich obálky, buildy a hlásenia | `public/uploads/`, `docker/sql/01-PlayTestHub.sql` |

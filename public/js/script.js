@@ -2,6 +2,43 @@
  * PlaytestHub – small helpers used on every page.
  */
 
+/** Runs fn only after a pause of `delay` ms, so typing does not start it after every key. */
+function debounce(fn, delay) {
+    let timer;
+    return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delay);
+    };
+}
+
+/**
+ * Sends data with POST and returns the JSON answer of the server.
+ * AI: generated with Claude (Anthropic).
+ *
+ * @throws Error with a message for the user when the server refuses the request.
+ */
+async function postJson(url, data) {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { Accept: 'application/json' }, // Request::wantsJson() on the server looks for exactly this
+        body: new URLSearchParams(data),
+    });
+
+    // authorize() sends a logged-out user to the login page and fetch() follows the redirect by itself
+    if (response.redirected) {
+        throw new Error('You are not logged in any more. Log in and try again.');
+    }
+
+    const answer = await response.json();
+    if (!response.ok) {
+        throw new Error(answer.status); // e.g. "Forbidden"
+    }
+    return answer;
+}
+
+/**
+ * Forms with data-confirm="Question?" (the Delete buttons) ask before they are sent.
+
 /**
  * Forms with data-confirm="Question?" (the Delete buttons) ask before they are sent.
  * One listener on the whole document handles every such form on every page.

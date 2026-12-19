@@ -1,5 +1,7 @@
 <?php
 
+// AI: generated with Claude (Anthropic).
+
 use App\Helpers\ImageUpload;
 use App\Models\Project;
 

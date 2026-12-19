@@ -1,4 +1,7 @@
 <?php
+
+use App\Models\Report;
+
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Project $project */
@@ -153,8 +156,10 @@
         </div>
       </div>
 
+      <p class="form-errors" id="status-error" role="alert" hidden></p>
+
       <div class="table-card">
-        <table class="reports" id="report-table">
+        <table class="reports" id="report-table" data-status-url="<?= $link->url('report.status') ?>">
           <caption class="visually-hidden">Reports of <?= e($project->getName()) ?></caption>
           <thead>
             <tr>
@@ -169,7 +174,8 @@
           </thead>
           <tbody>
             <?php foreach ($reports as $report) : ?>
-              <tr data-status="<?= e($report->getStatus()) ?>"
+              <tr data-id="<?= e($report->getId()) ?>"
+                  data-status="<?= e($report->getStatus()) ?>"
                   data-type="<?= e($report->getType()) ?>"
                   data-severity="<?= e($report->getSeverity()) ?>"
                   data-build="<?= e($report->getBuildId()) ?>"
@@ -194,7 +200,20 @@
                   <span class="reports__version"><?= e($build?->getVersion()) ?></span>
                   <span class="reports__platform"><?= e($build?->getPlatformLabel()) ?></span>
                 </td>
-                <td class="reports__status" data-label="Status"><?= e($report->getStatusLabel()) ?></td>
+                <td class="reports__status" data-label="Status">
+                  <?php if ($user->canManageProject($project)) : ?>
+                    <!-- reports.js saves the change right away -->
+                    <div class="select select--compact select--status">
+                      <select data-status-select aria-label="Status of report #<?= e($report->getId()) ?>">
+                        <?php foreach (Report::STATUSES as $code => $label) : ?>
+                          <option value="<?= e($code) ?>" <?= $report->getStatus() === $code ? 'selected' : '' ?>><?= e($label) ?></option>
+                        <?php endforeach ?>
+                      </select>
+                    </div>
+                  <?php else : ?>
+                    <?= e($report->getStatusLabel()) ?>
+                  <?php endif ?>
+                </td>
                 <td class="reports__actions" data-label="Actions">
                   <div class="row-actions">
                     <?php if($user->canEditReport($report)) : ?>

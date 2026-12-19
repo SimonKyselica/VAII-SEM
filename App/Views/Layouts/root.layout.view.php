@@ -21,8 +21,10 @@ $page = strtolower(($_GET['c'] ?? 'home') . '.' . ($_GET['a'] ?? 'index'));
     <link rel="stylesheet" href="<?= $versioned('css/main.css') ?>">
     <link rel="stylesheet" href="<?= $versioned('css/hlasenia.css') ?>">
     <link rel="stylesheet" href="<?= $versioned('css/projects.css') ?>">
-    <script src="<?= $versioned('js/reports.js') ?>" defer></script>
     <script src="<?= $versioned('js/script.js') ?>" defer></script>
+    <script src="<?= $versioned('js/reports.js') ?>" defer></script>
+    <script src="<?= $versioned('js/projects.js') ?>" defer></script>
+    
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>

@@ -11,24 +11,22 @@ function normalizeText(text) {
     return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-function debounce(fn, delay) {
-    let timer;
-    return (...args) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => fn(...args), delay);
-    };
-}
+
 
 class ReportRow {
     constructor(element) {
         this.element = element;
-        this.status = element.dataset.status;
         this.type = element.dataset.type;
         this.severity = element.dataset.severity;
         this.buildId = element.dataset.build;
         this.createdAt = element.dataset.created;
         this.title = element.querySelector('.report-link').textContent.trim();
         this.searchText = normalizeText(this.title);
+    }
+
+    /** Read from the page every time, because StatusEditor changes it */
+    get status() {
+        return this.element.dataset.status;
     }
 
     matchesFilters(filters) {
@@ -199,6 +197,44 @@ class ReportListPage {
 }
 
 /**
+ * Saves the status as soon as the owner of the game chooses it in the table.
+ * AI: generated with Claude (Anthropic).
+ */
+class StatusEditor {
+    constructor(table, errorBox, onSaved) {
+        this.table = table;
+        this.errorBox = errorBox;
+        this.onSaved = onSaved;
+    }
+
+    start() {
+        // One listener for all selects: the change event bubbles up to the table
+        this.table.addEventListener('change', (event) => {
+            if (event.target.matches('[data-status-select]')) {
+                this.save(event.target);
+            }
+        });
+    }
+
+    async save(select) {
+        const row = select.closest('tr');
+        select.disabled = true;
+        this.errorBox.hidden = true;
+        try {
+            const report = await postJson(this.table.dataset.statusUrl, { id: row.dataset.id, status: select.value });
+            row.dataset.status = report.status;
+            this.onSaved();
+        } catch (error) {
+            select.value = row.dataset.status; // back to what is really in the database
+            this.errorBox.textContent = `The status was not saved: ${error.message}`;
+            this.errorBox.hidden = false;
+        } finally {
+            select.disabled = false;
+        }
+    }
+}
+
+/**
  * Starts the report list. The file is loaded on every page, so it first checks that this is the report list.
  */
 function initReportList() {
@@ -212,7 +248,10 @@ function initReportList() {
         document.getElementById('results-count'),
         form.querySelectorAll('[data-count-for]'),
     );
-    new ReportListPage(form, new ReportTable(table), summary).start();
+    const page = new ReportListPage(form, new ReportTable(table), summary);
+    page.start();
+    // After a change count the tabs again and hide the row if it no longer matches the filters
+    new StatusEditor(table, document.getElementById('status-error'), () => page.update()).start();
 }
 
 // Loaded with defer: the script runs after the whole HTML is parsed, so the elements above already exist
