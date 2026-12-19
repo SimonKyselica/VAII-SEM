@@ -27,7 +27,7 @@ class Project extends Model
         'other' => 'Other',
     ];
 
-    protected static ?array $fillable = ['name', genre, description];
+    protected static ?array $fillable = ['name', 'genre', 'description'];
 
     protected ?int $id = null;
     protected ?int $userId = null;

@@ -31,7 +31,7 @@ class AuthController extends BaseController
     public function register(Request $request): Response
     {
         if ($this->user->isLoggedIn()) {
-            return $this->redirect($this->url('report.index'));
+            return $this->redirect($this->url('home.index'));
         }
 
         // Not $user: that name is taken in views by the logged-in user (AppUser)
@@ -52,7 +52,7 @@ class AuthController extends BaseController
                 $account->save();
 
                 $this->app->getAuthenticator()->login($account->getUsername(), $password);
-                return $this->redirect($this->url('report.index'));
+                return $this->redirect($this->url('home.index'));
             }
         }
 
@@ -65,7 +65,7 @@ class AuthController extends BaseController
     public function login(Request $request): Response
     {
         if ($this->user->isLoggedIn()) {
-            return $this->redirect($this->url('report.index'));
+            return $this->redirect($this->url('home.index'));
         }
 
         $username = trim((string)$request->post('username'));
@@ -73,7 +73,7 @@ class AuthController extends BaseController
 
         if ($request->isPost()) {
             if ($this->app->getAuthenticator()->login($username, (string)$request->post('password'))) {
-                return $this->redirect($this->url('report.index'));
+                return $this->redirect($this->url('home.index'));
             }
             // The same message for a wrong name and a wrong password, so nobody can find out which names exist
             $message = 'Wrong username or password.';

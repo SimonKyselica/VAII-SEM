@@ -7,6 +7,8 @@
 // URL of a file in public/ with its modification time (e.g. css/main.css?v=1762531309). After every change of the
 // file the URL is different, so the browser downloads it again instead of using an old copy from its cache.
 $versioned = fn (string $path): string => $link->asset($path) . '?v=' . filemtime(dirname(__DIR__, 3) . '/public/' . $path);
+// Current page as "controller.action", to highlight the item in the main menu
+$page = strtolower(($_GET['c'] ?? 'home') . '.' . ($_GET['a'] ?? 'index'));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -18,6 +20,7 @@ $versioned = fn (string $path): string => $link->asset($path) . '?v=' . filemtim
     <link rel="icon" href="<?= $link->asset('images/logo.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= $versioned('css/main.css') ?>">
     <link rel="stylesheet" href="<?= $versioned('css/hlasenia.css') ?>">
+    <link rel="stylesheet" href="<?= $versioned('css/projects.css') ?>">
     <script src="<?= $versioned('js/reports.js') ?>" defer></script>
     <script src="<?= $versioned('js/script.js') ?>" defer></script>
 </head>
@@ -41,9 +44,10 @@ $versioned = fn (string $path): string => $link->asset($path) . '?v=' . filemtim
 
         <nav class="main-nav" aria-label="Main menu">
             <ul class="main-nav__list">
-                <li><a class="main-nav__link" href="#">Catalog</a></li>
-                <li><a class="main-nav__link" href="#">My dashboard</a></li>
-                <li><a class="main-nav__link" href="<?= $link->url('home.index') ?>" aria-current="true">My projects</a></li>
+                    <li><a class="main-nav__link" href="<?= $link->url('home.index') ?>"<?= $page === 'home.index' ? ' aria-current="page"' : '' ?>>Catalog</a></li>
+                <?php if ($user->isLoggedIn() && !$user->isAdmin()) : ?>
+                    <li><a class="main-nav__link" href="<?= $link->url('project.index') ?>"<?= $page === 'project.index' ? ' aria-current="page"' : '' ?>>My games</a></li>
+                <?php endif ?>
             </ul>
         </nav>
 
@@ -59,8 +63,6 @@ $versioned = fn (string $path): string => $link->asset($path) . '?v=' . filemtim
                     <span class="icon icon--chevron account__chevron" aria-hidden="true"></span>
                 </summary>
                 <ul class="account__menu">
-                    <li><a href="#">My profile</a></li>
-                    <li><a href="#">Account settings</a></li>
                     <?php if ($user->isAdmin()) : ?>
                         <li><a href="<?= $link->url('admin.index') ?>">Users</a></li>
                     <?php endif ?>

@@ -141,30 +141,60 @@ class User extends Model implements IIdentity
     // ---------- Permissions ----------
 
     /**
-     * Builds are managed by the developer (once projects exist: only by the owner of the project).
+     * Only developers publish games.
      */
-    public function canManageBuilds(): bool
+    public function canCreateProject(): bool
     {
         return $this->isDeveloper();
     }
 
     /**
-     * Testers and developers report bugs. The admin only moderates.
+     * The owner edits the game, manages its builds and sorts its reports. Other developers do not.
      */
-    public function canCreateReport(): bool
+    public function canManageProject(Project $project): bool
     {
-        return $this->isTester() || $this->isDeveloper();
+        return $this->isDeveloper() && $project->getUserId() === $this->id;
     }
 
     /**
-     * The developer edits every report. A tester edits only their own, and only while it is New.
+     * The admin may delete any game (moderation).
+     */
+    public function canDeleteProject(Project $project): bool
+    {
+        return $this->isAdmin() || $this->canManageProject($project);
+    }
+
+    /**
+     * Testers and developers may test every game except their own. The admin only moderates.
+     */
+    public function canJoinProject(Project $project): bool
+    {
+        return !$this->isAdmin() && $project->getUserId() !== $this->id;
+    }
+
+    /**
+     * Reports are written by those who joined the testing, and by the owner.
+     */
+    public function canCreateReport(Project $project): bool
+    {
+        return $this->canManageProject($project) || $project->hasTester($this->id);
+    }
+
+    public function canViewReports(Project $project): bool
+    {
+        return $this->isAdmin() || $this->canCreateReport($project);
+    }
+
+    /**
+     * The owner of the game edits every report. A tester edits only their own, and only while it is New.
      */
     public function canEditReport(Report $report): bool
     {
-        if ($this->isDeveloper()) {
+        $project = $report->getProject();
+        if ($this->canManageProject($project)) {
             return true;
         }
-        return $this->isTester() && $report->getUserId() === $this->id && $report->getStatus() === 'new';
+        return $project->hasTester($this->id) && $report->getUserId() === $this->id && $report->getStatus() === 'new';
     }
 
     /**
@@ -173,13 +203,5 @@ class User extends Model implements IIdentity
     public function canDeleteReport(Report $report): bool
     {
         return $this->isAdmin() || $this->canEditReport($report);
-    }
-
-    /**
-     * Only the developer sorts the reports: changes their status.
-     */
-    public function canChangeReportStatus(): bool
-    {
-        return $this->isDeveloper();
     }
 }

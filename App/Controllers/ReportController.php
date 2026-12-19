@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Report;
 use App\Models\Build;
+use App\Models\Project;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -11,7 +12,7 @@ use Framework\Http\Responses\Response;
 
 /**
  * Class ReportController
- * Handles actions related to the reports of a project.
+ * Handles actions related to the reports of a game. The list and a new report get the game in the URL (?project=1).
  *
  * @package App\Controllers
  */
@@ -24,10 +25,12 @@ class ReportController extends BaseController
      */
     public function index(Request $request): Response
     {
-        // All reports; reports.js filters them in the browser (also ?build=3 from the builds page)
+        // All reports of the game; reports.js filters them in the browser (also ?build=3 from the builds page)
+        $project = $this->getProjectOr404($request);
         return $this->html([
-            'reports' => Report::getAll(orderBy: '`createdAt` desc'),
-            'builds' => Build::getAll(orderBy: '`releasedAt` desc'),
+            'project' => $project,
+            'reports' => $project->getReports(),
+            'builds' => $project->getBuilds(),
         ]);
     }
 
@@ -42,10 +45,11 @@ class ReportController extends BaseController
             return false;
         }
 
+        $project = $this->getProjectOr404($request);
         return match ($action) {
-            'index' => true,
-            'add' => $this->user->canCreateReport(),
-            'edit', 'save', 'delete' => $this->canChangeReport($request, $action),
+            'index' => $this->user->canViewReports($project),
+            'add' => $this->user->canCreateReport($project),
+            'edit', 'save', 'delete' => $this->canChangeReport($request, $action, $project),
             default => false, // any other public method (e.g. ?a=setApp) is not an action
         };
     }
@@ -59,7 +63,7 @@ class ReportController extends BaseController
      */
     public function add(Request $request): Response
     {
-        return $this->form(new Report(), []);
+        return $this->form($this->getProjectOr404($request), new Report(), []);
     }
 
     /**
@@ -70,8 +74,8 @@ class ReportController extends BaseController
      */
     public function edit(Request $request): Response
     {
-        $report = $this->getReportOr404((int)$request->value('id'));
-        return $this->form($report, []);
+        $report = $this->getReportOr404($request);
+        return $this->form($report->getProject(), $report, []);
     }
 
     /**
@@ -88,17 +92,18 @@ class ReportController extends BaseController
             throw new HttpException(405);
         }
 
-        // New report or an existing one? The hidden id field decides.
-        $id = (int)$request->post('id');
-        $report = $id > 0 ? $this->getReportOr404($id) : new Report();
+        $project = $this->getProjectOr404($request);
 
-        // Copies only the properties listed in Report::$fillable
-        // Only the developer may change the status. For others the field is ignored, even if someone adds it to the form.
-        $fields = ['title', 'type', 'severity', 'description', 'buildId'];
-        if ($this->user->canChangeReportStatus()) {
+        // New report or an existing one? The hidden id field decides.
+        $report = (int)$request->value('id') > 0 ? $this->getReportOr404($request) : new Report();
+
+        // Only the owner may change the status. For others the field is ignored, even if someone adds it to the form.
+        $fields = ['title', 'type', 'severity', 'description'];
+        if ($this->user->canManageProject($project)) {
             $fields[] = 'status';
         }
         $report->setFromRequest($request, $fields);
+        $report->setBuildId((int)$request->post('buildId'));
         $report->setTitle(trim((string)$report->getTitle()));
         $report->setDescription(trim((string)$report->getDescription()));
 
@@ -107,13 +112,13 @@ class ReportController extends BaseController
             $report->setUserId($this->user->getId());
         }
 
-        $errors = $this->validate($report);
+        $errors = $this->validate($report, $project);
         if (count($errors) > 0) {
-            return $this->form($report, $errors);
+            return $this->form($project, $report, $errors);
         }
 
         $report->save();
-        return $this->redirect($this->url('report.index'));
+        return $this->redirect($this->url('report.index', ['project' => $project->getId()]));
     }
 
     /**
@@ -128,21 +133,27 @@ class ReportController extends BaseController
             throw new HttpException(405);
         }
 
-        $report = $this->getReportOr404((int)$request->post('id'));
+        $report = $this->getReportOr404($request);
+        $projectId = $report->getProject()->getId();
         $report->delete();
-        return $this->redirect($this->url('report.index'));
+        return $this->redirect($this->url('report.index', ['project' => $projectId]));
     }
 
     /**
-     * Loads a report by its id or stops with 404 Not Found. Private, so it cannot be called as an action.
+     * The game from the request: with an id it is the game of that report, otherwise the one in ?project=1.
+     *
+     * Used by authorize() and by the actions, so both always mean the same game.
      */
-    private function getReportOr404(int $id): Report
+    private function getProjectOr404(Request $request): Project
     {
-        $report = Report::getOne($id);
-        if ($report === null) {
-            throw new HttpException(404);
-        }
-        return $report;
+        $id = (int)$request->value('id');
+        $project = $id > 0 ? Report::getOne($id)?->getProject() : Project::getOne((int)$request->value('project'));
+        return $project ?? throw new HttpException(404);
+    }
+
+    private function getReportOr404(Request $request): Report
+    {
+        return Report::getOne((int)$request->value('id')) ?? throw new HttpException(404);
     }
 
     /**
@@ -150,7 +161,7 @@ class ReportController extends BaseController
      *
      * @return string[] Error messages for the user, empty if everything is valid.
      */
-    private function validate(Report $report): array
+    private function validate(Report $report, Project $project): array
     {
         $errors = [];
 
@@ -170,32 +181,32 @@ class ReportController extends BaseController
             $errors[] = 'Choose a status.';
         }
 
-        if (Build::getOne($report->getBuildId()) === null) {
+        // The build must belong to this game. Otherwise a tester of one game could write reports to another one.
+        if (Build::getOne($report->getBuildId())?->getProjectId() !== $project->getId()) {
             $errors[] = 'Choose a build.';
         }
 
         return $errors;
     }
 
-    private function form(Report $report, array $errors): Response
+    private function form(Project $project, Report $report, array $errors): Response
     {
-        $builds = Build::getAll(orderBy: '`releasedAt` desc');
-        return $this->html(['report' => $report, 'builds' => $builds, 'errors' => $errors], 'form');
+        return $this->html([
+            'project' => $project,
+            'report' => $report,
+            'builds' => $project->getBuilds(),
+            'errors' => $errors,
+        ], 'form');
     }
 
     /**
      * May the user edit, save or delete the report in the request? Private, so it cannot be called as an action.
      */
-    private function canChangeReport(Request $request, string $action): bool
+    private function canChangeReport(Request $request, string $action, Project $project): bool
     {
-        $id = (int)$request->value('id');
-        if ($action === 'save' && $id === 0) {
-            return $this->user->canCreateReport(); // saving a new report
-        }
-
-        $report = Report::getOne($id);
+        $report = Report::getOne((int)$request->value('id'));
         if ($report === null) {
-            return true; // let the action answer 404 Not Found
+            return $this->user->canCreateReport($project); // saving a new report
         }
 
         return $action === 'delete'

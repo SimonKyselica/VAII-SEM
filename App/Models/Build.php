@@ -10,7 +10,7 @@ class Build extends Model
     protected static ?array $fillable = ['version', 'platform', 'changelog', 'downloadUrl', 'releasedAt'];
 
     protected ?int $id = null;
-    protected ?int projectId = null;
+    protected ?int $projectId = null;
     protected ?string $version = null;
     protected ?string $platform = null;
     protected ?string $changelog = null;
@@ -39,8 +39,6 @@ class Build extends Model
     {
         return $this->getOneRelated(Project::class);
     }
-
-    public function getVersion(): ?string
 
     public function getVersion(): ?string
     {

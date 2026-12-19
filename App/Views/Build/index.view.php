@@ -1,17 +1,19 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
+/** @var \App\Models\Project $project */
 /** @var \App\Models\Build[] $builds */
 
-// The page is public: for a guest, $user->canManageBuilds() would throw, so isLoggedIn() goes first
-$canManage = $user->isLoggedIn() && $user->canManageBuilds();
+// The page is public: for a guest, $user->can…() would throw, so isLoggedIn() goes first
+$canManage = $user->isLoggedIn() && $user->canManageProject($project);
+$canViewReports = $user->isLoggedIn() && $user->canViewReports($project);
 ?>
 
 <header class="page-header">
   <nav class="breadcrumbs" aria-label="Breadcrumbs">
     <ol class="breadcrumbs__list">
-      <li><a href="#">My projects</a></li>
-      <li><a href="<?= $link->url('home.index') ?>">Lantern Woods</a></li>
+      <li><a href="<?= $link->url('home.index') ?>">Catalog</a></li>
+      <li><a href="<?= $link->url('project.show', ['id' => $project->getId()]) ?>"><?= e($project->getName()) ?></a></li>
       <li aria-current="page">Builds</li>
     </ol>
   </nav>
@@ -22,7 +24,7 @@ $canManage = $user->isLoggedIn() && $user->canManageBuilds();
     </div>
     <?php if($canManage) : ?>
     <div class="page-header__actions">
-      <a class="btn btn--primary" href="<?= $link->url('build.add') ?>">New build</a>
+      <a class="btn btn--primary" href="<?= $link->url('build.add', ['project' => $project->getId()]) ?>">New build</a>
     </div>
     <?php endif ?>
   </div>
@@ -34,7 +36,7 @@ $canManage = $user->isLoggedIn() && $user->canManageBuilds();
   <div class="project-content">
     <div class="table-card">
       <table class="reports">
-        <caption class="visually-hidden">Builds of the Lantern Woods project</caption>
+        <caption class="visually-hidden">Builds of <?= e($project->getName()) ?></caption>
         <thead>
           <tr>
             <th scope="col">Version</th>
@@ -58,14 +60,17 @@ $canManage = $user->isLoggedIn() && $user->canManageBuilds();
               <td>
                 <?= e($build->getChangelog()) ?>
                 <?php if ($build->getDownloadUrl() !== '') : ?>
-                  <br><a href="<?= e($build->getDownloadUrl()) ?>">Download</a>
+                  <br><a href="<?= e($build->getDownloadUrl()) ?>" target="_blank" rel="noopener">Download</a>
                 <?php endif ?>
               </td>
               <td>
-                <!-- The link to the original entity: the report list filtered to this build -->
-                <a href="<?= $link->url('report.index', ['build' => $build->getId()]) ?>">
-                  <?= count($reports) ?> <?= count($reports) === 1 ? 'report' : 'reports' ?>
-                </a>
+                <?php $reportsLabel = count($reports) . (count($reports) === 1 ? ' report' : ' reports') ?>
+                <?php if ($canViewReports) : ?>
+                  <!-- The report list filtered to this build -->
+                  <a href="<?= $link->url('report.index', ['project' => $project->getId(), 'build' => $build->getId()]) ?>"><?= $reportsLabel ?></a>
+                <?php else : ?>
+                  <?= $reportsLabel ?>
+                <?php endif ?>
               </td>
               <?php if($canManage) : ?>
               <td>

@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Build;
+use App\Models\Project;
 use App\Models\Report;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
@@ -11,7 +12,7 @@ use Framework\Http\Responses\Response;
 
 /**
  * Class BuildController
- * CRUD for the builds (test versions) of the project.
+ * CRUD for the builds (test versions) of a game. The list and a new build get the game in the URL (?project=1).
  *
  * @package App\Controllers
  */
@@ -22,18 +23,19 @@ class BuildController extends BaseController
      */
     public function index(Request $request): Response
     {
-        $builds = Build::getAll(orderBy: '`releasedAt` desc');
-        return $this->html(['builds' => $builds]);
+        $project = $this->getProjectOr404($request);
+        return $this->html(['project' => $project, 'builds' => $project->getBuilds()]);
     }
 
     /**
-     * The list of builds is public (testers decide what to download). Everything else is for the developer.
+     * The list of builds is public (testers decide what to download). Everything else is for the owner of the game.
      */
     public function authorize(Request $request, string $action): bool
     {
         return match ($action) {
             'index' => true,
-            'add', 'edit', 'save', 'delete' => $this->user->isLoggedIn() && $this->user->canManageBuilds(),
+            'add', 'edit', 'save', 'delete' => $this->user->isLoggedIn()
+                && $this->user->canManageProject($this->getProjectOr404($request)),
             default => false,
         };
     }
@@ -43,7 +45,7 @@ class BuildController extends BaseController
      */
     public function add(Request $request): Response
     {
-        return $this->html(['build' => new Build(), 'errors' => []], 'form');
+        return $this->form($this->getProjectOr404($request), new Build(), []);
     }
 
     /**
@@ -53,8 +55,8 @@ class BuildController extends BaseController
      */
     public function edit(Request $request): Response
     {
-        $build = $this->getBuildOr404((int)$request->value('id'));
-        return $this->html(['build' => $build, 'errors' => []], 'form');
+        $build = $this->getBuildOr404($request);
+        return $this->form($build->getProject(), $build, []);
     }
 
     /**
@@ -68,21 +70,22 @@ class BuildController extends BaseController
             throw new HttpException(405);
         }
 
-        $id = (int)$request->post('id');
-        $build = $id > 0 ? $this->getBuildOr404($id) : new Build();
+        $project = $this->getProjectOr404($request);
+        $build = (int)$request->value('id') > 0 ? $this->getBuildOr404($request) : new Build();
 
         $build->setFromRequest($request);
+        $build->setProjectId($project->getId()); // not in $fillable, so a build cannot be moved to another game
         $build->setVersion(trim((string)$build->getVersion()));
         $build->setChangelog(trim((string)$build->getChangelog()));
         $build->setDownloadUrl(trim((string)$build->getDownloadUrl()));
 
         $errors = $this->validate($build);
         if (count($errors) > 0) {
-            return $this->html(['build' => $build, 'errors' => $errors], 'form');
+            return $this->form($project, $build, $errors);
         }
 
         $build->save();
-        return $this->redirect($this->url('build.index'));
+        return $this->redirect($this->url('build.index', ['project' => $project->getId()]));
     }
 
     /**
@@ -96,7 +99,7 @@ class BuildController extends BaseController
             throw new HttpException(405);
         }
 
-        $build = $this->getBuildOr404((int)$request->post('id'));
+        $build = $this->getBuildOr404($request);
 
         // The FK (ON DELETE RESTRICT) would stop it anyway, but with an SQL error page; this message is readable
         $count = Report::getCount('`buildId` = ?', [$build->getId()]);
@@ -105,19 +108,29 @@ class BuildController extends BaseController
         }
 
         $build->delete();
-        return $this->redirect($this->url('build.index'));
+        return $this->redirect($this->url('build.index', ['project' => $build->getProjectId()]));
+    }
+
+    private function form(Project $project, Build $build, array $errors): Response
+    {
+        return $this->html(['project' => $project, 'build' => $build, 'errors' => $errors], 'form');
     }
 
     /**
-     * Loads a build by its id or stops with 404 Not Found.
+     * The game from the request: with an id it is the game of that build, otherwise the one in ?project=1.
+     *
+     * Used by authorize() and by the actions, so both always mean the same game.
      */
-    private function getBuildOr404(int $id): Build
+    private function getProjectOr404(Request $request): Project
     {
-        $build = Build::getOne($id);
-        if ($build === null) {
-            throw new HttpException(404);
-        }
-        return $build;
+        $id = (int)$request->value('id');
+        $project = $id > 0 ? Build::getOne($id)?->getProject() : Project::getOne((int)$request->value('project'));
+        return $project ?? throw new HttpException(404);
+    }
+
+    private function getBuildOr404(Request $request): Build
+    {
+        return Build::getOne((int)$request->value('id')) ?? throw new HttpException(404);
     }
 
     /**
@@ -137,9 +150,12 @@ class BuildController extends BaseController
             $errors[] = 'Choose a platform.';
         }
 
-        // Optional field: empty is fine, otherwise it must be a full URL
-        if ($build->getDownloadUrl() !== '' && filter_var($build->getDownloadUrl(), FILTER_VALIDATE_URL) === false) {
-            $errors[] = 'Download link must be a full URL, e.g. https://…';
+        // FILTER_VALIDATE_URL also accepts javascript://… and the link would then run a script, so check http(s) too
+        if (filter_var($build->getDownloadUrl(), FILTER_VALIDATE_URL) === false
+            || preg_match('#^https?://#i', $build->getDownloadUrl()) !== 1
+            || mb_strlen($build->getDownloadUrl()) > 255
+        ) {
+            $errors[] = 'Download link must be a full URL starting with https:// or http://.';
         }
 
         // <input type="date"> sends Y-m-d, the same format as the DATE column

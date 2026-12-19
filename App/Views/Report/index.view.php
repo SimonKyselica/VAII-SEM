@@ -1,6 +1,7 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
+/** @var \App\Models\Project $project */
 /** @var \App\Models\Report[] $reports */
 /** @var \App\Models\Build[] $builds */
 ?>
@@ -9,8 +10,8 @@
 <header class="page-header">
   <nav class="breadcrumbs" aria-label="Breadcrumbs">
     <ol class="breadcrumbs__list">
-      <li><a href="#">My projects</a></li>
-      <li><a href="<?= $link->url('home.index') ?>">Lantern Woods</a></li>
+      <li><a href="<?= $link->url('home.index') ?>">Catalog</a></li>
+      <li><a href="<?= $link->url('project.show', ['id' => $project->getId()]) ?>"><?= e($project->getName()) ?></a></li>
       <li aria-current="page">Reports</li>
     </ol>
   </nav>
@@ -20,9 +21,8 @@
       <p class="page-header__lead">Bugs and feedback from testers across all builds of the project</p>
     </div>
     <div class="page-header__actions">
-      <a class="btn" href="#">Manage tags</a>
-      <?php if($user->canCreateReport()) : ?>
-      <a class="btn btn--primary" href="<?= $link->url('report.add') ?>">New report</a>
+      <?php if($user->canCreateReport($project)) : ?>
+      <a class="btn btn--primary" href="<?= $link->url('report.add', ['project' => $project->getId()]) ?>">New report</a>
       <?php endif ?>
     </div>
   </div>
@@ -37,6 +37,7 @@
     <form class="report-filters" id="filters" action="<?= $link->url('report.index') ?>" method="get" role="search" aria-label="Filter reports">
       <!-- A GET form drops ?c=report from its action, so the controller is sent as a hidden field -->
       <input type="hidden" name="c" value="report">
+      <input type="hidden" name="project" value="<?= e($project->getId()) ?>">
       <fieldset class="status-tabs">
         <legend class="visually-hidden">Report status</legend>
         <label class="status-tab">
@@ -154,7 +155,7 @@
 
       <div class="table-card">
         <table class="reports" id="report-table">
-          <caption class="visually-hidden">Reports of the Lantern Woods project</caption>
+          <caption class="visually-hidden">Reports of <?= e($project->getName()) ?></caption>
           <thead>
             <tr>
               <th scope="col">ID</th>
@@ -162,9 +163,7 @@
               <th scope="col">Type</th>
               <th scope="col">Severity</th>
               <th scope="col">Build</th>
-              <th scope="col"><abbr title="Number of confirmations">+1</abbr></th>
               <th scope="col">Status</th>
-              <th scope="col">Priority</th>
               <th scope="col">Actions</th>
             </tr>
           </thead>
@@ -184,11 +183,8 @@
                     <span class="report-link"><?= e($report->getTitle()) ?></span>
                   <?php endif ?>
                   <div class="report-meta">
-                    <!-- Tags come later with their own entity (Tag) -->
                     <span>by <?= e($report->getAuthor()?->getName()) ?></span>
                     <span><time datetime="<?= e(date('Y-m-d\TH:i', strtotime($report->getCreatedAt()))) ?>"><?= e(date('M j, Y', strtotime($report->getCreatedAt()))) ?></time></span>
-                    <span class="meta-count"><span class="icon icon--comment" aria-hidden="true"></span><span class="visually-hidden">Comments:</span>0</span>
-                    <span class="meta-count"><span class="icon icon--clip" aria-hidden="true"></span><span class="visually-hidden">Attachments:</span>0</span>
                   </div>
                 </td>
                 <td class="reports__type"><?= e($report->getTypeLabel()) ?></td>
@@ -198,10 +194,7 @@
                   <span class="reports__version"><?= e($build?->getVersion()) ?></span>
                   <span class="reports__platform"><?= e($build?->getPlatformLabel()) ?></span>
                 </td>
-                <!-- Confirmations (+1) and priority are not in the Report entity yet -->
-                <td class="reports__votes is-zero" data-label="Confirmations">0</td>
                 <td class="reports__status" data-label="Status"><?= e($report->getStatusLabel()) ?></td>
-                <td class="reports__priority" data-label="Priority">—</td>
                 <td class="reports__actions" data-label="Actions">
                   <div class="row-actions">
                     <?php if($user->canEditReport($report)) : ?>
@@ -220,7 +213,7 @@
             <?php endforeach ?>
             <?php if (count($reports) === 0) : ?>
               <tr>
-                <td colspan="9">No reports yet.</td>
+                <td colspan="7">No reports yet.</td>
               </tr>
             <?php endif ?>
           </tbody>

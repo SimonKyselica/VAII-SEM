@@ -1,0 +1,158 @@
+/* =========================================================
+   PlaytestHub – catalog, page of a game and its form
+   AI: generated with Claude (Anthropic).
+   ========================================================= */
+
+/* ---------- Catalog filters ---------- */
+.catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 16px;
+}
+
+/* ---------- Grid of games ---------- */
+/* As many columns as fit, each at least 260 px wide: no media queries needed */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 24px;
+}
+
+.filter-panel + .game-grid {
+  margin-top: 24px;
+}
+
+.game-grid__empty {
+  grid-column: 1 / -1;
+  padding: 40px 0;
+  color: var(--c-muted);
+  text-align: center;
+}
+
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.game-card:hover {
+  border-color: var(--c-border-strong);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+}
+
+/* Every cover has the same shape, whatever the size of the uploaded picture */
+.game-card__cover,
+.game-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--c-fill);
+}
+
+.game-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 20px 20px;
+}
+
+.game-card__title {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.game-card__link {
+  text-decoration: none;
+}
+
+/* The link stretches over the whole card */
+.game-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.game-card__link:focus-visible {
+  outline: none;
+}
+
+.game-card:has(.game-card__link:focus-visible) {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.game-card__meta {
+  color: var(--c-muted);
+  font-size: 0.875rem;
+}
+
+.game-card__text {
+  flex: 1;
+}
+
+/* ---------- Page of a game and its form ---------- */
+.game-cover {
+  max-height: 360px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+}
+
+/* Keeps the line breaks the developer wrote */
+.game-description {
+  white-space: pre-line;
+}
+
+.project-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.report-form .game-cover {
+  max-width: 420px;
+}
+
+.cover-input {
+  display: block;
+  margin-top: 12px;
+  max-width: 100%;
+}
+
+/* ---------- Error of the status change in the report list ---------- */
+.results-bar + .form-errors {
+  margin-bottom: 16px;
+}
+
+/* ---------- Covers in the project menu are not square any more ---------- */
+.project-card__cover {
+  object-fit: cover;
+}
+
+@media (max-width: 959px) {
+  .catalog-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-filters .field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .catalog-filters .btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 599px) {
+  .catalog-filters,
+  .project-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-use Framework\Core\Models;
+use Framework\Core\Model;
 
 /**
  * Class ProjectTester
