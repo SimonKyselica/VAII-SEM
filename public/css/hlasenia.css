@@ -825,3 +825,29 @@ textarea.input {
 .role-choice__option input {
   margin-top: 4px;
 }
+
+/* ---------- Detail of a report ---------- */
+.report-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.report-facts dt {
+  color: var(--c-muted);
+  font-size: 0.8125rem;
+}
+
+.report-facts dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+/* Keeps the line breaks the tester wrote; a very long word does not break the layout */
+.report-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

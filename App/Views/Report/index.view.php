@@ -184,12 +184,7 @@ use App\Models\Report;
                   data-created="<?= e($report->getCreatedAt()) ?>">
                 <td class="reports__id">#<?= e($report->getId()) ?></td>
                 <td class="reports__title">
-                  <?php if ($user->canEditReport($report)) : ?>
-                    <a class="report-link" href="<?= $link->url('report.edit', ['id' => $report->getId()]) ?>"><?= e($report->getTitle()) ?></a>
-                  <?php else : ?>
-                    <!-- reports.js reads the title from .report-link, so the class stays on the plain text -->
-                    <span class="report-link"><?= e($report->getTitle()) ?></span>
-                  <?php endif ?>
+                    <a class="report-link" href="<?= $link->url('report.show', ['id' => $report->getId()]) ?>"><?= e($report->getTitle()) ?></a>
                   <div class="report-meta">
                     <span>by <?= e($report->getAuthor()?->getName()) ?></span>
                     <span><time datetime="<?= e(date('Y-m-d\TH:i', strtotime($report->getCreatedAt()))) ?>"><?= e(date('M j, Y', strtotime($report->getCreatedAt()))) ?></time></span>

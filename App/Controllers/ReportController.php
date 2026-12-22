@@ -49,12 +49,21 @@ class ReportController extends BaseController
 
         $project = $this->getProjectOr404($request);
         return match ($action) {
-            'index' => $this->user->canViewReports($project),
+            'index', 'show' => $this->user->canViewReports($project),
             'add' => $this->user->canCreateReport($project),
             'edit', 'save', 'delete' => $this->canChangeReport($request, $action, $project),
             'status' => $this->user->canManageProject($project),
             default => false, // any other public method (e.g. ?a=setApp) is not an action
         };
+    }
+
+        /**
+     * Displays one report with everything the tester wrote.
+     */
+    public function show(Request $request): Response
+    {
+        $report = $this->getReportOr404($request);
+        return $this->html(['project' => $report->getProject(), 'report' => $report]);
     }
 
     /**
