@@ -38,6 +38,7 @@ class User extends Model implements IIdentity
     protected ?string $email = null;
     protected ?string $passwordHash = null;
     protected ?string $role = null;
+    protected ?int $blocked = 0;
     protected ?string $createdAt = null;
 
     public function getId(): ?int
@@ -105,6 +106,19 @@ class User extends Model implements IIdentity
     public function getRoleLabel(): string
     {
         return self::ROLES[$this->role] ?? (string)$this->role;
+    }
+
+    /**
+     * A blocked user cannot log in. Their games and reports stay.
+     */
+    public function isBlocked(): bool
+    {
+        return $this->blocked === 1;
+    }
+
+    public function setBlocked(bool $blocked): void
+    {
+        $this->blocked = (int)$blocked;
     }
 
     public function getCreatedAt(): ?string

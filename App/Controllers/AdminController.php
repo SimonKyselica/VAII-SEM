@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\User;
 use Framework\Core\BaseController;
+use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
@@ -29,6 +30,33 @@ class AdminController extends BaseController
     public function authorize(Request $request, string $action): bool
     {
         return $this->user->isLoggedIn() && $this->user->isAdmin();
+    }
+
+        /**
+     * Changes the role of an account and blocks or unblocks it.
+     */
+    public function update(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $account = User::getOne((int)$request->post('id')) ?? throw new HttpException(404);
+        // The admin cannot lock themselves out. This also means that at least one admin always stays.
+        if ($account->getId() === $this->user->getId()) {
+            throw new HttpException(409, 'You cannot change your own account.');
+        }
+
+        $role = (string)$request->post('role');
+        if (!array_key_exists($role, User::ROLES)) {
+            throw new HttpException(400, 'Unknown role.');
+        }
+
+        $account->setRole($role);
+        $account->setBlocked($request->post('blocked') === '1');
+        $account->save();
+
+        return $this->redirect($this->url('admin.index'));
     }
 
     /**
