@@ -60,6 +60,7 @@ class Report extends Model
     // The ORM inserts every column, so a DEFAULT in the database would never be used; the default lives here instead.
     protected ?string $status = 'new';
     protected ?string $description = null;
+    protected ?string $steps = '';
     protected ?string $createdAt = null;
 
     public function getId(): ?int
@@ -140,6 +141,16 @@ class Report extends Model
     public function setDescription(string $description): void
     {
         $this->description = $description;
+    }
+
+        public function getSteps(): ?string
+    {
+        return $this->steps;
+    }
+
+    public function setSteps(string $steps): void
+    {
+        $this->steps = $steps;
     }
 
     public function getBuild(): ?Build {

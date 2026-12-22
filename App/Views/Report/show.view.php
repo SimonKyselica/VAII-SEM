@@ -52,6 +52,10 @@ $build = $report->getBuild();
 
       <h2 class="section__title">Description</h2>
       <p class="report-text"><?= e($report->getDescription() ?: 'No description.') ?></p>
+        <?php if ($report->getSteps() !== '') : ?>
+        <h2 class="section__title">Steps to reproduce</h2>
+        <p class="report-text"><?= e($report->getSteps()) ?></p>
+      <?php endif ?>
     </section>
   </div>
 </div>

@@ -118,7 +118,13 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
         <label class="field__label" for="description">Description</label>
         <textarea class="input" id="description" name="description" rows="8" maxlength="<?= Report::DESCRIPTION_MAX ?>"
                   aria-describedby="description-hint"><?= e($report->getDescription()) ?></textarea>
-        <p class="field__hint" id="description-hint">What happened, what you expected and the steps to reproduce it.</p>
+        <p class="field__hint" id="description-hint">What happened and what you expected.</p>
+      </div>
+
+        <div class="field">
+          <label class="field__label" for="steps">Steps to reproduce</label>
+          <textarea class="input" id="steps" name="steps" rows="5" maxlength="<?= Report::DESCRIPTION_MAX ?>"
+                    placeholder="1. Open the second cave…"><?= e($report->getSteps()) ?></textarea>
       </div>
 
       <div class="report-form__actions">

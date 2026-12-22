@@ -110,7 +110,7 @@ class ReportController extends BaseController
         $report = (int)$request->value('id') > 0 ? $this->getReportOr404($request) : new Report();
 
         // Only the owner may change the status. For others the field is ignored, even if someone adds it to the form.
-        $fields = ['title', 'type', 'severity', 'description'];
+        $fields = ['title', 'type', 'severity', 'description', 'steps'];
         if ($this->user->canManageProject($project)) {
             $fields[] = 'status';
         }
@@ -118,6 +118,7 @@ class ReportController extends BaseController
         $report->setBuildId((int)$request->post('buildId'));
         $report->setTitle(trim((string)$report->getTitle()));
         $report->setDescription(trim((string)$report->getDescription()));
+        $report->setSteps(trim((string)$report->getSteps()));
 
         if ($report->getId() === null) {
             $report->setCreatedAt(date('Y-m-d H:i:s'));
@@ -207,6 +208,10 @@ class ReportController extends BaseController
 
         if (mb_strlen($report->getDescription()) > Report::DESCRIPTION_MAX) {
             $errors[] = 'Description can have at most ' . Report::DESCRIPTION_MAX . ' characters.';
+        }
+
+        if (mb_strlen($report->getSteps()) > Report::DESCRIPTION_MAX) {
+            $errors[] = 'Steps can have at most ' . Report::DESCRIPTION_MAX . ' characters.';
         }
 
         if (!array_key_exists((string)$report->getType(), Report::TYPES)) {
