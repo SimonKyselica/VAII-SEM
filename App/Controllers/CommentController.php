@@ -60,6 +60,11 @@ class CommentController extends BaseController
         $comment->setCreatedAt(date('Y-m-d H:i:s'));
         $comment->save();
 
+        if ($request->isAjax()) {
+            // Relations (the author) work only on an object loaded from the database
+            return $this->html(['comment' => Comment::getOne($comment->getId())], 'item');
+        }
+
         return $this->redirect($this->url('report.show', ['id' => $report->getId()]));
     }
 
@@ -70,6 +75,10 @@ class CommentController extends BaseController
         $comment = $this->getCommentOr404($request);
         $reportId = $comment->getReport()->getId();
         $comment->delete();
+
+        if($request->wantsJson()) {
+            return $this->json(['deleted' =>true]);
+        }
 
         return $this->redirect($this->url('report.show', ['id' => $reportId]));
     }
