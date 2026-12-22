@@ -224,11 +224,14 @@ Pôvodná statická verzia z úlohy 4 je v priečinku `html/` a otvára sa priam
 
 ### Použitie AI
 
-Časti projektu vznikli s pomocou generatívnej AI (Claude, Anthropic). Nové súbory majú v hlavičke poznámku `AI: generated with Claude`.
+Časti projektu vznikli s pomocou generatívnej AI (Claude, Anthropic). Súbory vytvorené s AI majú v hlavičke poznámku `AI: generated with Claude`, súbory upravené s AI majú poznámku `AI: partly generated with Claude` a opis toho, čo AI robila.
 
 | Časť | Súbory |
 | --- | --- |
 | Katalóg hier, detail, upload obálok | `HomeController`, `ProjectController`, `Project`, `ProjectTester`, `ImageUpload`, `Views/Home`, `Views/Project`, `projectCards.php`, `projects.css`, `projects.js`, `no-cover.svg` |
 | Väzba buildov a hlásení na hru, zmena stavu cez AJAX | `BuildController`, `ReportController` a ich view, `projectMenu.php`, `StatusEditor` v `reports.js`, `postJson()` v `script.js` |
 | Pravidlá oprávnení pre hry | metódy `can…()` v `User` |
+| Kontrola dĺžky textov a dátumu | `BuildController`, `ReportController`, `Build`, `Report` a formuláre `Views/Build`, `Views/Report` |
+| Kontrola registrácie v prehliadači | `register.view.php`, `initPasswordAgain()` v `script.js` |
+| Chybová stránka | `Views/_Error/error.view.php` |
 | Ukážkové hry, ich obálky, buildy a hlásenia | `public/uploads/`, `docker/sql/01-PlayTestHub.sql` |

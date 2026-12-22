@@ -2,6 +2,8 @@
 
 use App\Models\Report;
 
+// AI: partly generated with Claude (Anthropic): link to the game and the status select.
+
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Project $project */

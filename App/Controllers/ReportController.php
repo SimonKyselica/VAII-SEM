@@ -14,6 +14,8 @@ use Framework\Http\Responses\Response;
  * Class ReportController
  * Handles actions related to the reports of a game. The list and a new report get the game in the URL (?project=1).
  *
+ * AI: partly generated with Claude (Anthropic): link to the game, status change with AJAX and validation.
+ *
  * @package App\Controllers
  */
 class ReportController extends BaseController
@@ -192,6 +194,10 @@ class ReportController extends BaseController
             $errors[] = 'Title is required.';
         } elseif (mb_strlen($report->getTitle()) > 200) {
             $errors[] = 'Title can have at most 200 characters.';
+        }
+
+        if (mb_strlen($report->getDescription()) > Report::DESCRIPTION_MAX) {
+            $errors[] = 'Description can have at most ' . Report::DESCRIPTION_MAX . ' characters.';
         }
 
         if (!array_key_exists((string)$report->getType(), Report::TYPES)) {

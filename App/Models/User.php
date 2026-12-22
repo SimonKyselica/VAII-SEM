@@ -13,6 +13,8 @@ use Framework\Core\Model;
  * to every controller ($this->user) and view ($user). The can...() methods are the permission rules of the whole
  * application, so the controllers (which enforce them) and the views (which only hide buttons) never disagree.
  *
+ * AI: partly generated with Claude (Anthropic): the can...() permission rules for games.
+ *
  * @package App\Models
  */
 class User extends Model implements IIdentity

@@ -2,6 +2,8 @@
 
 use App\Models\Report;
 
+// AI: partly generated with Claude (Anthropic): link to the game and the description limit.
+
 /** @var \App\Models\Project $project */
 /** @var \App\Models\Report $report */
 /** @var string[] $errors */
@@ -114,7 +116,7 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
 
       <div class="field">
         <label class="field__label" for="description">Description</label>
-        <textarea class="input" id="description" name="description" rows="8"
+        <textarea class="input" id="description" name="description" rows="8" maxlength="<?= Report::DESCRIPTION_MAX ?>"
                   aria-describedby="description-hint"><?= e($report->getDescription()) ?></textarea>
         <p class="field__hint" id="description-hint">What happened, what you expected and the steps to reproduce it.</p>
       </div>

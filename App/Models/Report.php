@@ -11,6 +11,8 @@ use Framework\Core\Model;
  * Columns type, severity and status store short codes; the labels shown in the UI are in the constants below, so the
  * form, the list and the validation in the controller all use the same values.
  *
+ * AI: partly generated with Claude (Anthropic): the description length limit.
+ *
  * @package App\Models
  */
 class Report extends Model
@@ -39,6 +41,9 @@ class Report extends Model
         'fixed' => 'Fixed',
         'rejected' => 'Rejected',
     ];
+
+    /** Longest description in characters. The TEXT column holds 65 535 bytes and one character can take up to 4. */
+    public const DESCRIPTION_MAX = 5000;
 
     /**
      * Properties that setFromRequest() may set from a form. id and createdAt are left out on purpose: the primary key

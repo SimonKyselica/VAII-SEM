@@ -4,9 +4,21 @@ namespace App\Models;
 
 use Framework\Core\Model;
 
+/**
+ * Class Build
+ * A test version of a game, stored in the `builds` table.
+ *
+ * AI: partly generated with Claude (Anthropic): link to the game and the changelog limit.
+ *
+ * @package App\Models
+ */
 class Build extends Model
 {
     public const PLATFORMS = ['windows' => 'Windows', 'macos' => 'macOS', 'linux' => 'Linux'];
+
+    /** Longest changelog in characters. The TEXT column holds 65 535 bytes and one character can take up to 4. */
+    public const CHANGELOG_MAX = 5000;
+
     protected static ?array $fillable = ['version', 'platform', 'changelog', 'downloadUrl', 'releasedAt'];
 
     protected ?int $id = null;

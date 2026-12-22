@@ -1,5 +1,7 @@
 <?php
 
+// AI: partly generated with Claude (Anthropic): links to the pages of one game.
+
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Project $project */

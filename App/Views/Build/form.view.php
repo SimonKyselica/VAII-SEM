@@ -2,6 +2,8 @@
 
 use App\Models\Build;
 
+// AI: partly generated with Claude (Anthropic): link to the game and the changelog limit.
+
 /** @var \App\Models\Project $project */
 /** @var \App\Models\Build $build */
 /** @var string[] $errors */
@@ -80,7 +82,7 @@ $pageTitle = $isNew ? 'New build' : 'Edit build ' . $build->getVersion();
 
       <div class="field">
         <label class="field__label" for="changelog">Changelog</label>
-        <textarea class="input" id="changelog" name="changelog" rows="6"><?= e($build->getChangelog()) ?></textarea>
+        <textarea class="input" id="changelog" name="changelog" rows="6" maxlength="<?= Build::CHANGELOG_MAX ?>"><?= e($build->getChangelog()) ?></textarea>
       </div>
 
       <div class="report-form__actions">

@@ -129,9 +129,8 @@ function initProjects() {
     if (filters !== null) {
         new CatalogSearch(filters, document.getElementById('catalog')).start();
     }
-}
 
-   const joinForm = document.getElementById('join-form');
+    const joinForm = document.getElementById('join-form');
     if (joinForm !== null) {
         new JoinForm(joinForm).start();
     }
@@ -140,5 +139,6 @@ function initProjects() {
     if (cover !== null) {
         new CoverInput(cover, document.getElementById('cover-preview')).start();
     }
+}
 
 initProjects();

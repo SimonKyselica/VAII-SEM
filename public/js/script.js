@@ -38,9 +38,6 @@ async function postJson(url, data) {
 
 /**
  * Forms with data-confirm="Question?" (the Delete buttons) ask before they are sent.
-
-/**
- * Forms with data-confirm="Question?" (the Delete buttons) ask before they are sent.
  * One listener on the whole document handles every such form on every page.
  */
 function initConfirmForms() {
@@ -52,4 +49,21 @@ function initConfirmForms() {
     });
 }
 
+/** The sign-up form is not sent until both passwords are the same. The server checks it again. */
+function initPasswordAgain() {
+    const password = document.getElementById('password');
+    const again = document.getElementById('passwordAgain');
+    if (password === null || again === null) {
+        return; // not the sign-up page
+    }
+
+    const check = () => {
+        // A non-empty message stops the form from being sent, an empty one means the field is valid
+        again.setCustomValidity(again.value === password.value ? '' : 'The passwords do not match.');
+    };
+    password.addEventListener('input', check);
+    again.addEventListener('input', check);
+}
+
 initConfirmForms();
+initPasswordAgain();

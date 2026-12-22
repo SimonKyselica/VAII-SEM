@@ -1,5 +1,7 @@
 <?php
 
+// AI: partly generated with Claude (Anthropic): browser validation of the username.
+
 /** @var \App\Models\User $account */
 /** @var string[] $errors */
 /** @var \Framework\Support\LinkGenerator $link */
@@ -22,8 +24,8 @@
   <div class="field">
     <label class="field__label" for="username">Username</label>
     <input class="input" type="text" id="username" name="username" value="<?= e($account->getUsername()) ?>"
-           required minlength="3" maxlength="50" autocomplete="username"
-           aria-describedby="username-hint">
+           required minlength="3" maxlength="50" pattern="[A-Za-z0-9._\-]+" autocomplete="username"
+           title="Letters without accents, digits, dot, dash or underscore" aria-describedby="username-hint">
     <p class="field__hint" id="username-hint">3–50 characters: letters without accents, digits, . _ -</p>
   </div>
 

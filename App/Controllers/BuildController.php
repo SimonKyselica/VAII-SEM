@@ -14,6 +14,8 @@ use Framework\Http\Responses\Response;
  * Class BuildController
  * CRUD for the builds (test versions) of a game. The list and a new build get the game in the URL (?project=1).
  *
+ * AI: partly generated with Claude (Anthropic): link to the game, permission checks and validation.
+ *
  * @package App\Controllers
  */
 class BuildController extends BaseController
@@ -150,6 +152,10 @@ class BuildController extends BaseController
             $errors[] = 'Choose a platform.';
         }
 
+        if (mb_strlen($build->getChangelog()) > Build::CHANGELOG_MAX) {
+            $errors[] = 'Changelog can have at most ' . Build::CHANGELOG_MAX . ' characters.';
+        }
+
         // FILTER_VALIDATE_URL also accepts javascript://… and the link would then run a script, so check http(s) too
         if (filter_var($build->getDownloadUrl(), FILTER_VALIDATE_URL) === false
             || preg_match('#^https?://#i', $build->getDownloadUrl()) !== 1
@@ -158,8 +164,11 @@ class BuildController extends BaseController
             $errors[] = 'Download link must be a full URL starting with https:// or http://.';
         }
 
-        // <input type="date"> sends Y-m-d, the same format as the DATE column
-        if (\DateTime::createFromFormat('Y-m-d', (string)$build->getReleasedAt()) === false) {
+        // <input type="date"> sends Y-m-d, the same format as the DATE column. PHP turns 2026-02-31 into 2026-03-03
+        // without an error, so the date is valid only if it stays the same when it is written back.
+        $releasedAt = (string)$build->getReleasedAt();
+        $date = \DateTime::createFromFormat('Y-m-d', $releasedAt);
+        if ($date === false || $date->format('Y-m-d') !== $releasedAt) {
             $errors[] = 'Choose a release date.';
         }
 
