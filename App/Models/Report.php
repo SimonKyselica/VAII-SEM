@@ -153,6 +153,14 @@ class Report extends Model
         $this->steps = $steps;
     }
 
+        /**
+     * @return Comment[] The discussion, oldest first.
+     */
+    public function getComments(): array
+    {
+        return Comment::getAll('`reportId` = ?', [$this->id], '`createdAt`, `id`');
+    }
+
     public function getBuild(): ?Build {
         return $this->getOneRelated(Build::class);
     }

@@ -206,4 +206,12 @@ class User extends Model implements IIdentity
     {
         return $this->isAdmin() || $this->canEditReport($report);
     }
+
+     /**
+     * Everybody deletes their own comments. The admin may delete any comment (moderation).
+     */
+    public function canDeleteComment(Comment $comment): bool
+    {
+        return $this->isAdmin() || $comment->getUserId() === $this->id;
+    }
 }

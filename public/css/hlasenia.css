@@ -851,3 +851,32 @@ textarea.input {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Comments ---------- */
+.comments {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.comment__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.8125rem;
+}
+
+textarea.comment-input {
+  min-height: 96px;
+}

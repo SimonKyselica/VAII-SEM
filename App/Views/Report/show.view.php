@@ -57,5 +57,31 @@ $build = $report->getBuild();
         <p class="report-text"><?= e($report->getSteps()) ?></p>
       <?php endif ?>
     </section>
+    </section>
+
+    <?php $comments = $report->getComments() ?>
+    <section class="section card" id="comments-section" aria-labelledby="comments-title">
+      <h2 class="section__title" id="comments-title">Comments (<span id="comments-count"><?= count($comments) ?></span>)</h2>
+      <p class="form-errors" id="comments-error" role="alert" hidden></p>
+
+      <ul class="comments" id="comments">
+        <?php foreach ($comments as $comment) : ?>
+          <?php require __DIR__ . '/../_Shared/comment.php' ?>
+        <?php endforeach ?>
+      </ul>
+
+      <?php if ($user->canCreateReport($project)) : ?>
+        <form class="report-form" id="comment-form" method="post" action="<?= $link->url('comment.save') ?>">
+          <input type="hidden" name="report" value="<?= e($report->getId()) ?>">
+          <div class="field">
+            <label class="field__label" for="comment-text">New comment</label>
+            <textarea class="input comment-input" id="comment-text" name="text" rows="3" maxlength="<?= \App\Models\Comment::TEXT_MAX ?>" required></textarea>
+          </div>
+          <div class="report-form__actions">
+            <button class="btn btn--primary" type="submit">Add comment</button>
+          </div>
+        </form>
+      <?php endif ?>
+    </section>
   </div>
 </div>
