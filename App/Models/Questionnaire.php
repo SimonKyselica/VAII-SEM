@@ -77,6 +77,50 @@ class Questionnaire extends Model
     }
 
     /**
+     * Averages of the scale questions for each build, the newest build first.
+     *
+     * @return array[] Rows with buildId, question, average and answers (how many testers answered).
+     */
+    public function getAverages(): array
+    {
+        return self::executeRawSQL(
+            'SELECT s.`buildId`, q.`text` AS `question`, ROUND(AVG(a.`value`), 1) AS `average`, COUNT(*) AS `answers`
+             FROM `answers` a
+             JOIN `questions` q ON q.`id` = a.`questionId`
+             JOIN `submissions` s ON s.`id` = a.`submissionId`
+             WHERE q.`questionnaireId` = ? AND q.`type` = \'scale\'
+             GROUP BY s.`buildId`, q.`id`, q.`text`, q.`position`
+             ORDER BY q.`position`',
+            [$this->id]
+        );
+    }
+
+    /**
+     * @return array[] Rows with buildId, question, answer and username.
+     */
+    public function getTextAnswers(): array
+    {
+        return self::executeRawSQL(
+            'SELECT s.`buildId`, q.`text` AS `question`, a.`value` AS `answer`, u.`username`
+             FROM `answers` a
+             JOIN `questions` q ON q.`id` = a.`questionId`
+             JOIN `submissions` s ON s.`id` = a.`submissionId`
+             JOIN `users` u ON u.`id` = s.`userId`
+             WHERE q.`questionnaireId` = ? AND q.`type` <> \'scale\'
+             ORDER BY q.`position`, s.`createdAt`',
+            [$this->id]
+        );
+    }
+
+    /**
+     * @return Build[] Builds that use this questionnaire, newest first.
+     */
+    public function getBuilds(): array
+    {
+        return Build::getAll('`questionnaireId` = ?', [$this->id], '`releasedAt` desc, `id` desc');
+    }
+
+    /**
      * Saves the questionnaire and replaces all its questions. Everything or nothing is saved.
      *
      * @param Question[] $questions

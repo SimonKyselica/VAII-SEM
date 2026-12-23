@@ -26,7 +26,7 @@ class QuestionnaireController extends BaseController
     public function authorize(Request $request, string $action): bool
     {
         return match ($action) {
-            'index', 'add', 'edit', 'save', 'delete' => $this->user->isLoggedIn()
+            'index', 'results', 'add', 'edit', 'save', 'delete' => $this->user->isLoggedIn()
                 && $this->user->canManageProject($this->getProjectOr404($request)),
             default => false,
         };
@@ -36,6 +36,22 @@ class QuestionnaireController extends BaseController
     {
         $project = $this->getProjectOr404($request);
         return $this->html(['project' => $project, 'questionnaires' => $project->getQuestionnaires()]);
+    }
+
+    /**
+     * Displays the answers of testers, separately for each build.
+     */
+    public function results(Request $request): Response
+    {
+        // Not getQuestionnaireOr404(): that one refuses questionnaires that already have answers
+        $questionnaire = Questionnaire::getOne((int)$request->value('id')) ?? throw new HttpException(404);
+        return $this->html([
+            'project' => $questionnaire->getProject(),
+            'questionnaire' => $questionnaire,
+            'builds' => $questionnaire->getBuilds(),
+            'averages' => $questionnaire->getAverages(),
+            'textAnswers' => $questionnaire->getTextAnswers(),
+        ]);
     }
 
     public function add(Request $request): Response
