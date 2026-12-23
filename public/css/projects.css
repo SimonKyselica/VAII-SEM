@@ -227,3 +227,28 @@
 .results meter {
   width: min(240px, 60%);
 }
+
+/* ---------- Dropping a cover and the restored draft ---------- */
+.drop-zone {
+  padding: 12px;
+  border: 2px dashed var(--c-border-mid);
+  border-radius: var(--radius);
+}
+
+.drop-zone::after {
+  content: "You can also drop the image here.";
+  font-size: 13px;
+}
+
+.drop-zone.is-dragover {
+  border-color: currentColor;
+  background: var(--c-fill);
+}
+
+.draft-note:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0;
+}

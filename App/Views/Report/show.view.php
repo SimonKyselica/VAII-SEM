@@ -30,6 +30,7 @@ $build = $report->getBuild();
       <?php endif ?>
       <?php if ($user->canDeleteReport($report)) : ?>
         <form method="post" action="<?= $link->url('report.delete') ?>" data-confirm="Delete report #<?= e($report->getId()) ?>?">
+          <?= \App\Helpers\Csrf::field() ?>
           <input type="hidden" name="id" value="<?= e($report->getId()) ?>">
           <button class="btn btn--danger" type="submit">Delete</button>
         </form>
@@ -72,6 +73,7 @@ $build = $report->getBuild();
 
       <?php if ($user->canCreateReport($project)) : ?>
         <form class="report-form" id="comment-form" method="post" action="<?= $link->url('comment.save') ?>">
+          <?= \App\Helpers\Csrf::field() ?>
           <input type="hidden" name="report" value="<?= e($report->getId()) ?>">
           <div class="field">
             <label class="field__label" for="comment-text">New comment</label>

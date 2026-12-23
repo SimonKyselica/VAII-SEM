@@ -6,6 +6,7 @@
 ?>
 
 <form class="card auth-card" method="post" action="<?= $link->url('auth.login') ?>">
+  <?= \App\Helpers\Csrf::field() ?>
   <h1 class="auth-card__title">Log in</h1>
 
   <?php if ($message !== null) : ?>

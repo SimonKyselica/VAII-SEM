@@ -37,6 +37,7 @@ $listUrl = $link->url('build.index', ['project' => $project->getId()]);
 
   <div class="project-content">
     <form class="report-form card" method="post" action="<?= $link->url('submission.save') ?>">
+      <?= \App\Helpers\Csrf::field() ?>
       <?php if (count($errors) > 0) : ?>
         <div class="form-errors" role="alert">
           <p class="form-errors__title">The questionnaire could not be sent:</p>

@@ -15,6 +15,7 @@ $page = strtolower(($_GET['c'] ?? 'home') . '.' . ($_GET['a'] ?? 'index'));
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="<?= e(\App\Helpers\Csrf::token()) ?>">
     <meta name="description" content="PlaytestHub – a platform for playtesting games before release.">
     <title><?= App\Configuration::APP_NAME ?></title>
     <link rel="icon" href="<?= $link->asset('images/logo.svg') ?>" type="image/svg+xml">
@@ -23,6 +24,7 @@ $page = strtolower(($_GET['c'] ?? 'home') . '.' . ($_GET['a'] ?? 'index'));
     <link rel="stylesheet" href="<?= $versioned('css/projects.css') ?>">
     <script src="<?= $versioned('js/script.js') ?>" defer></script>
     <script src="<?= $versioned('js/reports.js') ?>" defer></script>
+    <script src="<?= $versioned('js/report-form.js') ?>" defer></script>
     <script src="<?= $versioned('js/projects.js') ?>" defer></script>
     <script src="<?= $versioned('js/questionnaire.js') ?>" defer></script>
     <script src="<?= $versioned('js/comments.js') ?>" defer></script>
@@ -73,6 +75,7 @@ $page = strtolower(($_GET['c'] ?? 'home') . '.' . ($_GET['a'] ?? 'index'));
                     <li class="account__menu-sep">
                         <!-- Logging out changes the state, so it is a POST form like Delete, not a link -->
                         <form method="post" action="<?= $link->url('auth.logout') ?>">
+                            <?= \App\Helpers\Csrf::field() ?>
                             <button class="account__menu-button" type="submit">Log out</button>
                         </form>
                     </li>

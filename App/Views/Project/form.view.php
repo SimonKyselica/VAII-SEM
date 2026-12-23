@@ -29,6 +29,7 @@ $cancelUrl = $isNew ? $link->url('home.index') : $link->url('project.show', ['id
 
 <!-- enctype: without it the browser would send only the name of the file, not the file -->
 <form class="report-form card" method="post" action="<?= $link->url('project.save') ?>" enctype="multipart/form-data">
+  <?= \App\Helpers\Csrf::field() ?>
   <?php if (count($errors) > 0) : ?>
     <div class="form-errors" role="alert">
       <p class="form-errors__title">The game could not be saved:</p>

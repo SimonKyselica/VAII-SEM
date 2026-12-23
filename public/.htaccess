@@ -1,0 +1,4 @@
+# A form over post_max_size gets our error page (Csrf::check) instead of a raw PHP warning
+<IfModule php_module>
+    php_flag display_startup_errors off
+</IfModule>

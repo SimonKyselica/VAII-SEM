@@ -49,6 +49,7 @@
                   <?php if (!$questionnaire->isLocked()) : ?>
                     <a class="btn btn--small" href="<?= $link->url('questionnaire.edit', ['id' => $questionnaire->getId()]) ?>">Edit</a>
                     <form method="post" action="<?= $link->url('questionnaire.delete') ?>" data-confirm="Delete questionnaire <?= e($questionnaire->getTitle()) ?>?">
+                      <?= \App\Helpers\Csrf::field() ?>
                       <input type="hidden" name="id" value="<?= e($questionnaire->getId()) ?>">
                       <button class="btn btn--small btn--danger" type="submit">Delete</button>
                     </form>

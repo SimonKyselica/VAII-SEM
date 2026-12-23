@@ -58,6 +58,7 @@
           <td>
             <?php if (!$isMe) : ?>
               <form id="<?= e($formId) ?>" method="post" action="<?= $link->url('admin.update') ?>">
+                <?= \App\Helpers\Csrf::field() ?>
                 <input type="hidden" name="id" value="<?= e($account->getId()) ?>">
                 <button class="btn btn--small" type="submit">Save</button>
               </form>

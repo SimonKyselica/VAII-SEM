@@ -38,7 +38,14 @@ $pageTitle = $isNew ? 'New report' : 'Edit report #' . $report->getId();
   <?php $activeItem = 'Report'; require __DIR__ . '/../_Shared/projectMenu.php' ?>
 
   <div class="project-content">
-    <form class="report-form card" method="post" action="<?= $link->url('report.save') ?>">
+        <form class="report-form card" id="report-form" method="post" action="<?= $link->url('report.save') ?>"
+          data-draft-key="<?= $isNew ? e('report-draft-' . $user->getId() . '-' . $project->getId()) : '' ?>">
+      <!-- Shown by report-form.js when it finds a saved draft -->
+      <p class="draft-note" id="draft-note" role="status" hidden>
+        Your unsent report was restored.
+        <button class="btn btn--small" id="draft-discard" type="button">Discard draft</button>
+      </p>
+      <?= \App\Helpers\Csrf::field() ?>
       <?php if (count($errors) > 0) : ?>
         <div class="form-errors" role="alert">
           <p class="form-errors__title">The report could not be saved:</p>

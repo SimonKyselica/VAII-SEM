@@ -219,6 +219,7 @@ use App\Models\Report;
                     <?php if($user->canDeleteReport($report)) : ?>
                     <!-- Deleting changes data, so it is a small POST form, not a link -->
                     <form method="post" action="<?= $link->url('report.delete') ?>" data-confirm="Delete report #<?= e($report->getId()) ?>?">
+                      <?= \App\Helpers\Csrf::field() ?>
                       <input type="hidden" name="id" value="<?= e($report->getId()) ?>">
                       <button class="btn btn--small btn--danger" type="submit">Delete</button>
                     </form>

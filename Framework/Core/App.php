@@ -3,6 +3,7 @@
 namespace Framework\Core;
 
 use App\Configuration;
+use App\Helpers\Csrf;
 use Framework\Auth\AppUser;
 use Framework\DB\Connection;
 use Framework\Http\HttpException;
@@ -96,6 +97,9 @@ class App
 
             // Inject the current application instance into the controller.
             call_user_func([$this->router->getController(), 'setApp'], $this);
+
+            // Every POST request must come from our own form
+            Csrf::check($this->request);
 
             // Attempt to authorize the requested action.
             if ($this->router->getController()->authorize($this->request, $this->router->getAction())) {

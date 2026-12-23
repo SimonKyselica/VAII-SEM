@@ -32,6 +32,7 @@ $isTester = $user->isLoggedIn() && $project->hasTester($user->getId());
               action="<?= $link->url($isTester ? 'project.leave' : 'project.join') ?>"
               data-join-url="<?= $link->url('project.join') ?>"
               data-leave-url="<?= $link->url('project.leave') ?>">
+          <?= \App\Helpers\Csrf::field() ?>
           <input type="hidden" name="id" value="<?= e($project->getId()) ?>">
           <button class="btn<?= $isTester ? '' : ' btn--primary' ?>" type="submit"><?= $isTester ? 'Leave testing' : 'Join testing' ?></button>
         </form>
@@ -39,6 +40,7 @@ $isTester = $user->isLoggedIn() && $project->hasTester($user->getId());
       <?php if ($user->isLoggedIn() && $user->canDeleteProject($project)) : ?>
         <form method="post" action="<?= $link->url('project.delete') ?>"
               data-confirm="Delete <?= e($project->getName()) ?> with all its builds and reports?">
+          <?= \App\Helpers\Csrf::field() ?>
           <input type="hidden" name="id" value="<?= e($project->getId()) ?>">
           <button class="btn btn--danger" type="submit">Delete game</button>
         </form>

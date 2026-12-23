@@ -8,6 +8,7 @@
 ?>
 
 <form class="card auth-card" method="post" action="<?= $link->url('auth.register') ?>">
+  <?= \App\Helpers\Csrf::field() ?>
   <h1 class="auth-card__title">Sign up</h1>
 
   <?php if (count($errors) > 0) : ?>

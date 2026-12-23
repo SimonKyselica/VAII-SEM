@@ -14,6 +14,7 @@
   <p class="report-text"><?= e($comment->getText()) ?></p>
   <?php if ($user->canDeleteComment($comment)) : ?>
     <form method="post" action="<?= $link->url('comment.delete') ?>" data-confirm="Delete this comment?">
+      <?= \App\Helpers\Csrf::field() ?>
       <input type="hidden" name="id" value="<?= e($comment->getId()) ?>">
       <button class="btn btn--small btn--danger" type="submit">Delete</button>
     </form>

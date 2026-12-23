@@ -84,6 +84,7 @@ $canViewReports = $user->isLoggedIn() && $user->canViewReports($project);
                 <?php if (count($reports) === 0) : ?>
                     <!-- A build with reports cannot be deleted, so the button is shown only for empty builds -->
                     <form method="post" action="<?= $link->url('build.delete') ?>" data-confirm="Delete build <?= e($build->getVersion()) ?>?">
+                      <?= \App\Helpers\Csrf::field() ?>
                     <input type="hidden" name="id" value="<?= e($build->getId()) ?>">
                     <button class="btn btn--small btn--danger" type="submit">Delete</button>
                     </form>

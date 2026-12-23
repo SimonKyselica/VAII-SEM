@@ -20,7 +20,10 @@ function debounce(fn, delay) {
 async function postJson(url, data) {
     const response = await fetch(url, {
         method: 'POST',
-        headers: { Accept: 'application/json' }, // Request::wantsJson() on the server looks for exactly this
+        headers: {
+            Accept: 'application/json', // Request::wantsJson() on the server looks for exactly this
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+        },
         body: new URLSearchParams(data),
     });
 
