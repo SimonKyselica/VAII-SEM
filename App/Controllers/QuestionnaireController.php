@@ -50,6 +50,17 @@ class QuestionnaireController extends BaseController
     }
 
     /**
+     * A questionnaire with answers cannot be changed or deleted, the answers would lose their questions.
+     */
+    public function isLocked(): bool
+    {
+        return Answer::getCount(
+            '`questionId` IN (SELECT `id` FROM `questions` WHERE `questionnaireId` = ?)',
+            [$this->id]
+        ) > 0;
+    }
+
+    /**
      * Saves a new questionnaire (empty id) or changes an existing one, including its questions.
      */
     public function save(Request $request): Response

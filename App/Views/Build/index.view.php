@@ -62,7 +62,10 @@ $canViewReports = $user->isLoggedIn() && $user->canViewReports($project);
               <td>
                 <?= e($build->getChangelog()) ?>
                 <?php if ($build->getDownloadUrl() !== '') : ?>
-                  <br><a href="<?= e($build->getDownloadUrl()) ?>" target="_blank" rel="noopener">Download</a>
+                <br><a href="<?= e($build->getDownloadUrl()) ?>" target="_blank" rel="noopener">Download</a>
+                <?php endif ?>
+                <?php if ($user->isLoggedIn() && $user->canFillQuestionnaire($build)) : ?>
+                  <br><a href="<?= $link->url('submission.add', ['build' => $build->getId()]) ?>">Fill in the questionnaire</a>
                 <?php endif ?>
               </td>
               <td>

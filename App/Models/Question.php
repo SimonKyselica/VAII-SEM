@@ -20,6 +20,7 @@ class Question extends Model
         'scale' => 'Scale 1–5',
     ];
     public const TEXT_MAX = 255;
+    public const ANSWER_MAX = 2000;
 
     protected ?int $id = null;
     protected ?int $questionnaireId = null;
@@ -75,6 +76,23 @@ class Question extends Model
     public function isRequired(): bool
     {
         return $this->required === 1;
+    }
+
+        /**
+     * @return string|null Error message for the user, null if the answer is fine.
+     */
+    public function getAnswerError(string $value): ?string
+    {
+        if ($value === '') {
+            return $this->isRequired() ? "Answer the question “{$this->text}”." : null;
+        }
+        if ($this->type === 'scale' && !in_array($value, ['1', '2', '3', '4', '5'], true)) {
+            return "Choose 1–5 in “{$this->text}”.";
+        }
+        if (mb_strlen($value) > self::ANSWER_MAX) {
+            return "The answer to “{$this->text}” can have at most " . self::ANSWER_MAX . ' characters.';
+        }
+        return null;
     }
 
     public function setPosition(int $position): void

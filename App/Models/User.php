@@ -157,6 +157,16 @@ class User extends Model implements IIdentity
     // ---------- Permissions ----------
 
     /**
+     * Testers of the game fill in the questionnaire of a build, everybody only once.
+     */
+    public function canFillQuestionnaire(Build $build): bool
+    {
+        return $build->getQuestionnaireId() !== null
+            && $build->getProject()->hasTester($this->id)
+            && !Submission::exists($build->getId(), $this->id);
+    }
+
+    /**
      * Only developers publish games.
      */
     public function canCreateProject(): bool

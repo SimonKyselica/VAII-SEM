@@ -186,3 +186,26 @@
   gap: 12px;
   align-items: center;
 }
+
+/* ---------- List of options (scale of a question) ---------- */
+.check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.check-list label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* A very long name without spaces breaks instead of making the page wider than a phone */
+.check-list label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

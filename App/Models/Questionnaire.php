@@ -66,6 +66,17 @@ class Questionnaire extends Model
     }
 
     /**
+     * A questionnaire with answers cannot be changed or deleted, the answers would lose their questions.
+     */
+    public function isLocked(): bool
+    {
+        return Answer::getCount(
+            '`questionId` IN (SELECT `id` FROM `questions` WHERE `questionnaireId` = ?)',
+            [$this->id]
+        ) > 0;
+    }
+
+    /**
      * Saves the questionnaire and replaces all its questions. Everything or nothing is saved.
      *
      * @param Question[] $questions

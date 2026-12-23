@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Build;
 use App\Models\Project;
+use App\Models\Questionnaire;
 use App\Models\Report;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
@@ -81,6 +82,12 @@ class BuildController extends BaseController
         $build->setChangelog(trim((string)$build->getChangelog()));
         $build->setDownloadUrl(trim((string)$build->getDownloadUrl()));
 
+            if ($build->getId() === null || $build->countSubmissions() === 0) {
+            $questionnaire = Questionnaire::getOne((int)$request->post('questionnaireId'));
+            $isOurs = $questionnaire?->getProjectId() === $project->getId();
+            $build->setQuestionnaireId($isOurs ? $questionnaire->getId() : null);
+        }
+
         $errors = $this->validate($build);
         if (count($errors) > 0) {
             return $this->form($project, $build, $errors);
@@ -108,7 +115,10 @@ class BuildController extends BaseController
         if ($count > 0) {
             throw new HttpException(409, "Build {$build->getVersion()} still has $count report(s). Move them to another build or delete them first.");
         }
-
+        
+        if ($build->countSubmissions() > 0) {
+            throw new HttpException(409, "Testers have already answered the questionnaire of build {$build->getVersion()}.");
+        }
         $build->delete();
         return $this->redirect($this->url('build.index', ['project' => $build->getProjectId()]));
     }

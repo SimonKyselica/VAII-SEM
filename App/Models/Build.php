@@ -23,6 +23,7 @@ class Build extends Model
 
     protected ?int $id = null;
     protected ?int $projectId = null;
+    protected ?int $questionnaireId = null;
     protected ?string $version = null;
     protected ?string $platform = null;
     protected ?string $changelog = null;
@@ -50,6 +51,32 @@ class Build extends Model
     public function getProject(): ?Project
     {
         return $this->getOneRelated(Project::class);
+    }
+
+        public function getQuestionnaireId(): ?int
+    {
+        return $this->questionnaireId;
+    }
+
+    public function setQuestionnaireId(?int $questionnaireId): void
+    {
+        $this->questionnaireId = $questionnaireId;
+    }
+
+    /**
+     * Questions for the testers of this build, null if it has none.
+     */
+    public function getQuestionnaire(): ?Questionnaire
+    {
+        return Questionnaire::getOne($this->questionnaireId);
+    }
+
+    /**
+     * How many testers have filled in the questionnaire of this build.
+     */
+    public function countSubmissions(): int
+    {
+        return Submission::getCount('`buildId` = ?', [$this->id]);
     }
 
     public function getVersion(): ?string

@@ -79,7 +79,19 @@ $pageTitle = $isNew ? 'New build' : 'Edit build ' . $build->getVersion();
                  title="A full link starting with https:// or http://">
         </div>
       </div>
-
+      
+      <div class="field">
+        <label class="field__label" for="questionnaireId">Questionnaire</label>
+        <div class="select">
+          <select id="questionnaireId" name="questionnaireId" <?= $build->getId() !== null && $build->countSubmissions() > 0 ? 'disabled' : '' ?>>
+            <option value="">No questionnaire</option>
+            <?php foreach ($project->getQuestionnaires() as $questionnaire) : ?>
+              <option value="<?= e($questionnaire->getId()) ?>" <?= $build->getQuestionnaireId() === $questionnaire->getId() ? 'selected' : '' ?>><?= e($questionnaire->getTitle()) ?></option>
+            <?php endforeach ?>
+          </select>
+        </div>
+      </div>
+      
       <div class="field">
         <label class="field__label" for="changelog">Changelog</label>
         <textarea class="input" id="changelog" name="changelog" rows="6" maxlength="<?= Build::CHANGELOG_MAX ?>"><?= e($build->getChangelog()) ?></textarea>
