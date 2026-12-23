@@ -24,6 +24,7 @@ $page = strtolower(($_GET['c'] ?? 'home') . '.' . ($_GET['a'] ?? 'index'));
     <script src="<?= $versioned('js/script.js') ?>" defer></script>
     <script src="<?= $versioned('js/reports.js') ?>" defer></script>
     <script src="<?= $versioned('js/projects.js') ?>" defer></script>
+    <script src="<?= $versioned('js/questionnaire.js') ?>" defer></script>
     <script src="<?= $versioned('js/comments.js') ?>" defer></script>
     
 </head>

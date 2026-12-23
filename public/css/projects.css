@@ -156,3 +156,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Questionnaire ---------- */
+/* A long title breaks, other cells of the table stay on one line */
+.reports .questionnaire-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.question-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question-row {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.question-row__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}

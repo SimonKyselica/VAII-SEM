@@ -25,6 +25,7 @@ $canViewReports = $user->isLoggedIn() && $user->canViewReports($project);
       <!-- Always in the HTML, so projects.js can show it right after joining. The server checks the permission anyway. -->
       <li data-testers-only <?= $canViewReports ? '' : 'hidden' ?>><a class="project-nav__link" href="<?= $link->url('report.index', ['project' => $projectId]) ?>"<?= $activeItem === 'Report' ? ' aria-current="page"' : '' ?>>Reports</a></li>
       <?php if ($user->isLoggedIn() && $user->canManageProject($project)) : ?>
+        <li><a class="project-nav__link" href="<?= $link->url('questionnaire.index', ['project' => $projectId]) ?>"<?= $activeItem === 'Questionnaire' ? ' aria-current="page"' : '' ?>>Questionnaires</a></li>
         <li><a class="project-nav__link" href="<?= $link->url('project.edit', ['id' => $projectId]) ?>"<?= $activeItem === 'Edit' ? ' aria-current="page"' : '' ?>>Edit game</a></li>
       <?php endif ?>
     </ul>

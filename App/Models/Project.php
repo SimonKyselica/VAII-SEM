@@ -149,6 +149,14 @@ class Project extends Model
     }
 
     /**
+     * @return Questionnaire[]
+     */
+    public function getQuestionnaires(): array
+    {
+        return Questionnaire::getAll('`projectId`=?', [$this->id], '`title`');
+    }
+
+    /**
      * @return Build[] Builds of the game, newest first.
      */
     public function getBuilds(): array
