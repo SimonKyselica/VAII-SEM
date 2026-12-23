@@ -35,7 +35,7 @@
     <?php foreach ($builds as $build) : ?>
       <?php
       $ofBuild = fn (array $row) => (int)$row['buildId'] === $build->getId();
-      $count = $build->countSubmissions();
+      $count = $questionnaire->countSubmissions($build);
       ?>
       <section class="section card" aria-labelledby="build-<?= e($build->getId()) ?>">
         <h2 class="section__title" id="build-<?= e($build->getId()) ?>"><?= e($build->getVersion()) ?> · <?= e($build->getPlatformLabel()) ?></h2>

@@ -66,17 +66,6 @@ class QuestionnaireController extends BaseController
     }
 
     /**
-     * A questionnaire with answers cannot be changed or deleted, the answers would lose their questions.
-     */
-    public function isLocked(): bool
-    {
-        return Answer::getCount(
-            '`questionId` IN (SELECT `id` FROM `questions` WHERE `questionnaireId` = ?)',
-            [$this->id]
-        ) > 0;
-    }
-
-    /**
      * Saves a new questionnaire (empty id) or changes an existing one, including its questions.
      */
     public function save(Request $request): Response
@@ -165,8 +154,17 @@ class QuestionnaireController extends BaseController
         return $project ?? throw new HttpException(404);
     }
 
+    /**
+     * Used only by edit, save and delete, and none of them is allowed for a locked questionnaire.
+     *
+     * @throws HttpException 404 if it does not exist, 409 if testers have already answered it.
+     */
     private function getQuestionnaireOr404(Request $request): Questionnaire
     {
-        return Questionnaire::getOne((int)$request->value('id')) ?? throw new HttpException(404);
+        $questionnaire = Questionnaire::getOne((int)$request->value('id')) ?? throw new HttpException(404);
+        if ($questionnaire->isLocked()) {
+            throw new HttpException(409, 'Testers have already answered this questionnaire, it cannot be changed.');
+        }
+        return $questionnaire;
     }
 }

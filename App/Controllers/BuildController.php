@@ -82,11 +82,10 @@ class BuildController extends BaseController
         $build->setChangelog(trim((string)$build->getChangelog()));
         $build->setDownloadUrl(trim((string)$build->getDownloadUrl()));
 
-            if ($build->getId() === null || $build->countSubmissions() === 0) {
-            $questionnaire = Questionnaire::getOne((int)$request->post('questionnaireId'));
-            $isOurs = $questionnaire?->getProjectId() === $project->getId();
-            $build->setQuestionnaireId($isOurs ? $questionnaire->getId() : null);
-        }
+        // Not in $fillable: only a questionnaire of the same game can be chosen. Older answers stay with their questionnaire.
+        $questionnaire = Questionnaire::getOne((int)$request->post('questionnaireId'));
+        $isOurs = $questionnaire?->getProjectId() === $project->getId();
+        $build->setQuestionnaireId($isOurs ? $questionnaire->getId() : null);
 
         $errors = $this->validate($build);
         if (count($errors) > 0) {

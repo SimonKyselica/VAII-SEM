@@ -72,7 +72,7 @@ class Build extends Model
     }
 
     /**
-     * How many testers have filled in the questionnaire of this build.
+     * How many times testers have filled in a questionnaire for this build.
      */
     public function countSubmissions(): int
     {

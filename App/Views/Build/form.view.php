@@ -83,7 +83,7 @@ $pageTitle = $isNew ? 'New build' : 'Edit build ' . $build->getVersion();
       <div class="field">
         <label class="field__label" for="questionnaireId">Questionnaire</label>
         <div class="select">
-          <select id="questionnaireId" name="questionnaireId" <?= $build->getId() !== null && $build->countSubmissions() > 0 ? 'disabled' : '' ?>>
+          <select id="questionnaireId" name="questionnaireId">
             <option value="">No questionnaire</option>
             <?php foreach ($project->getQuestionnaires() as $questionnaire) : ?>
               <option value="<?= e($questionnaire->getId()) ?>" <?= $build->getQuestionnaireId() === $questionnaire->getId() ? 'selected' : '' ?>><?= e($questionnaire->getTitle()) ?></option>

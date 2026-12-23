@@ -48,7 +48,7 @@ Neprihlásený návštevník vidí katalóg hier, ich detail a buildy a môže s
 - Tester sa prihlási na testovanie verejného projektu alebo z neho odstúpi.
 - Tester prijme alebo odmietne pozvánku do súkromného projektu.
 - Tester si stiahne build cez odkaz uvedený pri builde.
-- Tester vyplní dotazník k buildu, a to najviac raz za build.
+- Tester vyplní dotazník k buildu, a to najviac raz. Ak vývojár priradí buildu iný dotazník, môže vyplniť aj ten.
 - Tester vytvorí hlásenie k buildu cez štruktúrovaný formulár (názov, typ, závažnosť, popis, kroky na zopakovanie).
 - Tester upraví alebo zmaže vlastné hlásenie, kým ho vývojár nezačal riešiť.
 - Tester potvrdí existujúce hlásenie („+1“), ak narazil na rovnaký problém.
@@ -85,7 +85,7 @@ Do minima troch entít sa rátajú Projekt, Build, Dotazník, Otázka, Vyplnenie
 | Build | Konkrétna testovacia verzia hry | projekt, dotazník (voliteľný), verzia (napr. 0.4.1), platforma (Windows, macOS, Linux, Web, Android), changelog, odkaz na stiahnutie, dátum vydania | patrí projektu, používa dotazník, má vyplnenia a hlásenia |
 | Dotazník | Sada otázok, ktoré vývojár kladie testerom | projekt, názov, popis, dátum vytvorenia | patrí projektu, má otázky, je priradený k buildom |
 | Otázka | Jedna otázka dotazníka | dotazník, text, typ (krátka odpoveď, dlhá odpoveď, škála 1–5), povinná, poradie | patrí dotazníku |
-| Vyplnenie | Jedno odoslanie dotazníka testerom ku konkrétnemu buildu | build, tester, dátum odoslania | patrí buildu a testerovi, má odpovede |
+| Vyplnenie | Jedno odoslanie dotazníka testerom ku konkrétnemu buildu | build, dotazník, tester, dátum odoslania | patrí buildu, dotazníku a testerovi, má odpovede |
 | Hlásenie | Chyba alebo spätná väzba ku konkrétnemu buildu | build, autor, názov, typ (chyba, pád, návrh, iné), závažnosť (určuje tester), stav (Nové, Potvrdené, Rieši sa, Opravené, Zamietnuté), popis, kroky na zopakovanie, dátum vytvorenia a zmeny | patrí buildu a autorovi, má komentáre a potvrdenia |
 | Komentár | Diskusia k hláseniu | hlásenie, autor, text, dátum | patrí hláseniu a autorovi |
 
@@ -95,7 +95,7 @@ Asociačné tabuľky (do počtu entít sa nerátajú):
 - **Odpoveď** – vyplnenie, otázka, hodnota (text alebo číslo 1–5). Spája vyplnenie s otázkami dotazníka.
 - **Potvrdenie hlásenia** – hlásenie, používateľ, dátum. Dvojica je unikátna, takže jeden používateľ potvrdí hlásenie najviac raz.
 
-Tester vyplní dotazník k jednému buildu najviac raz. Dotazník, ktorý už má vyplnenia, sa nedá upravovať ani zmazať, aby odpovede z rôznych buildov zostali porovnateľné.
+Tester vyplní ten istý dotazník k jednému buildu najviac raz. Dotazník, ktorý už má vyplnenia, sa nedá upravovať ani zmazať, aby odpovede z rôznych buildov zostali porovnateľné.
 
 ## Vzťahy medzi entitami
 

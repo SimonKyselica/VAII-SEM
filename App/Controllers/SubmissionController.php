@@ -63,11 +63,15 @@ class SubmissionController extends BaseController
                 $errors[] = $error;
             }
         }
+        // Also stops answers to a questionnaire that the developer has replaced in the meantime
+        if (count($errors) === 0 && implode('', $values) === '') {
+            $errors[] = 'Answer at least one question.';
+        }
         if (count($errors) > 0) {
             return $this->form($build, $values, $errors);
         }
 
-        Submission::create($build->getId(), $this->user->getId(), $values);
+        Submission::create($build->getId(), $build->getQuestionnaireId(), $this->user->getId(), $values);
         return $this->redirect($this->url('build.index', ['project' => $build->getProjectId()]));
     }
 

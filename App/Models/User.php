@@ -158,12 +158,13 @@ class User extends Model implements IIdentity
 
     /**
      * Testers of the game fill in the questionnaire of a build, everybody only once.
+     * When the developer gives the build another questionnaire, they can fill in that one too.
      */
     public function canFillQuestionnaire(Build $build): bool
     {
         return $build->getQuestionnaireId() !== null
             && $build->getProject()->hasTester($this->id)
-            && !Submission::exists($build->getId(), $this->id);
+            && !Submission::exists($build->getId(), $build->getQuestionnaireId(), $this->id);
     }
 
     /**

@@ -70,10 +70,15 @@ class Questionnaire extends Model
      */
     public function isLocked(): bool
     {
-        return Answer::getCount(
-            '`questionId` IN (SELECT `id` FROM `questions` WHERE `questionnaireId` = ?)',
-            [$this->id]
-        ) > 0;
+        return Submission::getCount('`questionnaireId` = ?', [$this->id]) > 0;
+    }
+
+    /**
+     * How many testers of the build have filled in this questionnaire.
+     */
+    public function countSubmissions(Build $build): int
+    {
+        return Submission::getCount('`questionnaireId` = ? AND `buildId` = ?', [$this->id, $build->getId()]);
     }
 
     /**
@@ -113,11 +118,17 @@ class Questionnaire extends Model
     }
 
     /**
-     * @return Build[] Builds that use this questionnaire, newest first.
+     * Builds that use this questionnaire now, and builds that used it before and have answers to it.
+     *
+     * @return Build[] Newest first.
      */
     public function getBuilds(): array
     {
-        return Build::getAll('`questionnaireId` = ?', [$this->id], '`releasedAt` desc, `id` desc');
+        return Build::getAll(
+            '`questionnaireId` = ? OR `id` IN (SELECT `buildId` FROM `submissions` WHERE `questionnaireId` = ?)',
+            [$this->id, $this->id],
+            '`releasedAt` desc, `id` desc'
+        );
     }
 
     /**
